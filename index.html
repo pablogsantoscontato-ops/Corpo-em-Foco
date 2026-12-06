@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Corpo em Foco – IMC, peso ideal e hábitos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas><canvas id="cf" aria-hidden="true"></canvas><div class="cur" id="cur"></div><div class="orb o1"></div><div class="orb o2"></div>
+<header><div class="bar">
+<button class="brand" data-go="inicio" type="button"><span class="pulse"></span>Corpo em Foco</button>
+<nav class="tabs" aria-label="Navegação">
+<button class="tab on" data-go="inicio" type="button">Calculadora</button>
+<button class="tab" data-go="perguntas" type="button">Perguntas</button>
+<button class="tab" data-go="dicas" type="button">Dicas</button>
+<button class="btn" id="theme" type="button">Tema</button>
+</nav></div></header>
+
+<main>
+<section class="view on" id="v-inicio">
+<div class="hero">
+<div>
+<h1>Descubra como está <span>seu corpo hoje.</span></h1>
+<p class="lead">Calcule seu IMC, veja a faixa de peso para a sua altura e entenda seus hábitos, como o número de refeições por dia. Sem julgamento, só informação.</p>
+<button class="cta" id="start" type="button">Calcular agora</button>
+</div>
+<div class="scale" aria-hidden="true"><span class="fl">🥑</span><span class="fl">🏃</span><span class="fl">💧</span><span class="fl">🍎</span><span class="fl">💪</span><div class="dial"><div class="n"><span id="demo">22,4</span><small>IMC</small></div></div></div>
+</div>
+<div class="mq" aria-hidden="true"><div><span>🥗 Alimentação</span><span>💧 Hidratação</span><span>🏃 Movimento</span><span>😴 Sono</span><span>⚖️ IMC</span><span>🍎 Frutas</span><span>🧘 Equilíbrio</span><span>💪 Força</span><span>🥗 Alimentação</span><span>💧 Hidratação</span><span>🏃 Movimento</span><span>😴 Sono</span><span>⚖️ IMC</span><span>🍎 Frutas</span><span>🧘 Equilíbrio</span><span>💪 Força</span></div></div>
+<div class="card calc" id="calc">
+<h2>Seus dados</h2>
+<div class="form">
+<div class="f"><label>Sexo</label><div class="seg" id="sex"><button type="button" data-v="f" class="on">Feminino</button><button type="button" data-v="m">Masculino</button></div></div>
+<div class="f"><label for="age">Idade (anos)</label><input id="age" type="number" inputmode="numeric" min="5" max="100" placeholder="25"></div>
+<div class="f"><label for="h">Altura (cm)</label><input id="h" type="number" inputmode="numeric" min="100" max="250" placeholder="170"></div>
+<div class="f"><label for="w">Peso (kg)</label><input id="w" type="number" inputmode="decimal" min="20" max="300" step="0.1" placeholder="70"></div>
+<div class="f"><label for="act">Atividade física</label><select id="act"><option value="1.2">Sedentário</option><option value="1.375" selected>Leve (1 a 3 dias/semana)</option><option value="1.55">Moderada (3 a 5 dias)</option><option value="1.725">Intensa (6 a 7 dias)</option></select></div>
+<div class="f"><label>Refeições por dia</label><div class="meals" id="meals"></div></div>
+</div>
+<button class="cta" id="calcb" type="button">Ver meu resultado</button>
+<div id="out" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="view" id="v-perguntas">
+<h2>Perguntas e respostas</h2>
+<p class="lead">Toque em uma pergunta para ver a resposta.</p>
+<div class="faq" id="faq"></div>
+</section>
+
+<section class="view" id="v-dicas">
+<h2>Dicas rápidas</h2>
+<p class="lead">Toque no cartão para virar.</p>
+<div class="filters" id="filters"></div><div class="grid" id="tips"></div>
+</section>
+</main>
+<footer><p>O IMC é uma referência geral e não considera massa muscular, idade ou saúde individual. Este site é informativo e não substitui avaliação médica ou nutricional.</p>
+<p>Feito por <strong>Pablo</strong> com ajuda do <strong>Claude</strong></p></footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
