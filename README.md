@@ -6,7 +6,7 @@ Calcule seu **IMC**, veja a **faixa de peso saudável** para a sua altura, seu *
 
 ## O que tem
 
-- **Calculadora** com validação de cada campo. Aceita vírgula e altura em metros (1,70) ou em centímetros (170).
+- **Calculadora** com validação de cada campo e máscara automática: a vírgula entra sozinha na altura (172 → 1,72) e no peso (685 → 68,5).
 - **Resultado** com medidor animado, categoria da OMS, faixa de peso saudável, metabolismo basal, gasto diário, água e calorias por refeição.
 - **Cuidados**: para menores de 18 anos, indica as curvas de crescimento em vez das faixas de adultos. Para 65 anos ou mais, mostra um aviso, e para IMC muito baixo, uma recomendação de procurar um médico.
 - **Dicas** em cartões 3D que viram, com filtros por tema.

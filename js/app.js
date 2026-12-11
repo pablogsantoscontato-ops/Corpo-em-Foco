@@ -35,12 +35,12 @@ demo();setInterval(()=>{if(!document.hidden&&!$('scene').classList.contains('off
 document.querySelectorAll('#sex button').forEach(b=>b.onclick=()=>{S.sex=b.dataset.v;document.querySelectorAll('#sex button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
 $('meals').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<button type="button" data-n="${n}" aria-pressed="${n===3}" aria-label="${n===8?'8 ou mais':n} refeições">${n===8?'8+':n}</button>`).join('');
 $('meals').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.meals=+b.dataset.n;$('meals').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
-const num=v=>{const t=String(v).trim().replace(',','.');return /^\d+(\.\d+)?$/.test(t)?+t:NaN};
+const num=v=>{const t=String(v).trim().replace(',','.').replace(/\.$/,'');return /^\d+(\.\d+)?$/.test(t)?+t:NaN};
 function fieldErr(id,msg){const f=$(id).closest('.f');f.classList.toggle('bad',!!msg);$('e-'+id).textContent=msg||''}
 function readForm(){let a=num($('age').value),h=num($('h').value),w=num($('w').value),ok=true;
   if(h>0&&h<3)h=Math.round(h*1000)/10; /* altura em metros */
   if(!(a>=2&&a<=120&&Number.isInteger(a))){fieldErr('age',isNaN(a)?'Digite sua idade em anos.':'Use uma idade entre 2 e 120 anos.');ok=false}else fieldErr('age');
-  if(!(h>=50&&h<=250)){fieldErr('h',isNaN(h)?'Digite sua altura, tipo 170 ou 1,70.':'Use uma altura entre 50 e 250 cm.');ok=false}else fieldErr('h');
+  if(!(h>=50&&h<=250)){fieldErr('h',isNaN(h)?'Digite sua altura, tipo 1,70.':'Use uma altura entre 0,50 e 2,50 m.');ok=false}else fieldErr('h');
   if(!(w>=10&&w<=350)){fieldErr('w',isNaN(w)?'Digite seu peso, tipo 70 ou 70,5.':'Use um peso entre 10 e 350 kg.');ok=false}else fieldErr('w');
   return ok?{a,h,w,sex:S.sex,act:+$('act').value,actL:$('act').selectedOptions[0].textContent,meals:S.meals}:null}
 function compute(d){const hm=d.h/100,b=d.w/(hm*hm),lo=18.5*hm*hm,hi=24.9*hm*hm,tmb=10*d.w+6.25*d.h-5*d.a+(d.sex==='m'?5:-161),get=tmb*d.act;
@@ -65,10 +65,10 @@ function render(r){S.last=r;const res=$('res');res.hidden=false;
   const g=$('gauge');g.innerHTML='';g.appendChild(gauge(r.b,true));count($('imc'),r.b,1);
   const cat=$('cat');if(r.adult){cat.textContent=r.c[1];cat.style.background=r.c[2]}else{cat.textContent='Use curvas de crescimento';cat.style.background='#93a9a0'}
   $('result').style.setProperty('--rc',r.adult?r.c[2]:'#93a9a0');
-  $('sumtxt').textContent=`${fm(r.w,1)} kg · ${fm(r.h,0)} cm · ${r.a} anos · ${r.sex==='m'?'masculino':'feminino'} · atividade ${r.actL.split(' (')[0].toLowerCase()}`;
+  $('sumtxt').textContent=`${fm(r.w,1)} kg · ${fm(r.h/100,2)} m · ${r.a} anos · ${r.sex==='m'?'masculino':'feminino'} · atividade ${r.actL.split(' (')[0].toLowerCase()}`;
   document.querySelectorAll('#rng li').forEach(li=>li.classList.toggle('on',r.adult&&+li.dataset.i===CL.indexOf(r.c)));
   const T=r.adult?[['Faixa de peso saudável',`${fm(r.lo,1)} a ${fm(r.hi,1)} kg`],['Metabolismo basal (estimado)',`${fm(r.tmb)} kcal/dia`],['Gasto diário para manter o peso',`${fm(r.get)} kcal`],['Água por dia (referência)',`${fm(r.agua,1)} litros`]]
-    :[['IMC calculado',fm(r.b,1)],['Altura',`${fm(r.h,0)} cm`],['Peso',`${fm(r.w,1)} kg`],['Refeições por dia',r.meals===8?'8 ou mais':String(r.meals)]];
+    :[['IMC calculado',fm(r.b,1)],['Altura',`${fm(r.h/100,2)} m`],['Peso',`${fm(r.w,1)} kg`],['Refeições por dia',r.meals===8?'8 ou mais':String(r.meals)]];
   $('st').innerHTML=T.map((t,i)=>`<div class="t tilt rv" style="--i:${i}"><b>${t[1]}</b><span>${t[0]}</span></div>`).join('');
   const N=[mainMsg(r),['food',mealMsg(r)+(r.adult?` Com seu gasto diário, isso dá cerca de <b>${fm(r.perMeal)} kcal por refeição</b>, em média.`:'')]];
   if(r.a>=65)N.push(['warn','Em pessoas idosas as faixas de IMC costumam ser diferentes. Peça orientação ao seu médico.']);
@@ -78,7 +78,16 @@ function render(r){S.last=r;const res=$('res');res.hidden=false;
 function calc(){const d=readForm();if(!d){const b=document.querySelector('.f.bad input');if(b){shake(b);b.focus()}return}render(compute(d))}
 $('calcb').onclick=calc;
 ['age','h','w'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();calc()}}));
-['age','h','w'].forEach(id=>$(id).addEventListener('input',()=>{if($(id).closest('.f').classList.contains('bad'))fieldErr(id)}));
+/* máscaras: a vírgula entra sozinha, como num CEP */
+const MASK={
+  age:v=>v.replace(/\D/g,'').slice(0,3),
+  h:v=>{const d=v.replace(/\D/g,'').slice(0,3);return d.length<2?d:d[0]+','+d.slice(1)}, /* 1 → 1,7 → 1,70 */
+  w:v=>{v=v.replace(/\./g,',').replace(/[^\d,]/g,'');const i=v.indexOf(',');
+    if(i>=0)return v.slice(0,i).slice(0,3)+','+v.slice(i+1).replace(/,/g,'').slice(0,1); /* vírgula digitada: 1 casa decimal */
+    const d=v.slice(0,4);return d.length===4||(d.length===3&&+d>350)?d.slice(0,-1)+','+d.slice(-1):d}}; /* 705 → 70,5 · 1005 → 100,5 */
+['age','h','w'].forEach(id=>$(id).addEventListener('input',()=>{const el=$(id),old=el.value,nv=MASK[id](old);
+  if(nv!==old){const back=old.length-(el.selectionEnd??old.length);el.value=nv;const pos=Math.max(0,nv.length-back);try{el.setSelectionRange(pos,pos)}catch(e){}}
+  if(el.closest('.f').classList.contains('bad'))fieldErr(id)}));
 $('go').onclick=()=>{$('calc').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('age').focus({preventScroll:true}),500)};
 
 /* ---------- dicas ---------- */
@@ -156,7 +165,7 @@ function quick(w,h){const b=w/((h/100)**2),c=cls(b),lo=18.5*(h/100)**2,hi=24.9*(
   bot(`Com <b>${fm(w,1)} kg</b> e <b>${fm(h/100,2)} m</b>, seu IMC é <b>${fm(b,1)}</b>, na faixa de <b>${c[1].toLowerCase()}</b> para adultos. A faixa de peso saudável para essa altura vai de <b>${fm(lo,1)} a ${fm(hi,1)} kg</b>.`);
   bot('Para ver calorias, água e o medidor completo, eu preencho a calculadora para você. Só falta a idade.',800);chips(['Abrir a calculadora com esses dados','O IMC é confiável?','Dicas'])}
 function nav(p){if(location.hash==='#'+p)go();else location.hash='#'+p}
-function toCalc(){closeChat();nav('inicio');setTimeout(()=>{if(S.pw){$('w').value=String(S.pw.w).replace('.',',');$('h').value=String(Math.round(S.pw.h))}$('calc').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>($('age').value?$('calcb'):$('age')).focus({preventScroll:true}),500)},cur==='home'?50:500)}
+function toCalc(){closeChat();nav('inicio');setTimeout(()=>{if(S.pw){$('w').value=String(S.pw.w).replace('.',',');$('h').value=(S.pw.h/100).toFixed(2).replace('.',',')}$('calc').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>($('age').value?$('calcb'):$('age')).focus({preventScroll:true}),500)},cur==='home'?50:500)}
 function cmd(c){const w=c.split(/\s+/)[0];
   if(/^(limpar|recomecar|reiniciar|reset)$/.test(w))return start();
   user('/'+c);

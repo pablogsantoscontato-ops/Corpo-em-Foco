@@ -98,12 +98,12 @@ h1{font-size:clamp(38px,5.6vw,68px)}
 
 /* cena 3D: medidor de IMC flutuando */
 .scene{--px:0;--py:0;position:relative;width:min(470px,100%);aspect-ratio:1;margin:auto;perspective:1100px}
-.g3d{position:absolute;inset:14% 6%;transform-style:preserve-3d;transform:rotateX(calc(14deg + var(--py) * 1deg)) rotateY(calc(-16deg + var(--px) * 1deg));transition:transform 1s var(--ease);animation:hover3d 8s ease-in-out infinite}
+.g3d{position:absolute;inset:14% 6%;transform-style:preserve-3d;transform:rotateX(calc(9deg + var(--py) * .6deg)) rotateY(calc(-11deg + var(--px) * .6deg));transition:transform 1s var(--ease);animation:hover3d 8s ease-in-out infinite}
 @keyframes hover3d{50%{translate:0 -10px}}
 .glass{position:absolute;inset:0;border-radius:24px;background:var(--card-s);box-shadow:var(--sh-h),0 40px 80px -30px rgba(0,0,0,.8);transform-style:preserve-3d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
-.glass::before{content:'';position:absolute;inset:-1px;border-radius:inherit;transform:translateZ(-36px);background:linear-gradient(135deg,color-mix(in srgb,var(--a1) 30%,transparent),color-mix(in srgb,var(--a2) 22%,transparent));filter:blur(18px);opacity:.7}
-.glass .hg{width:88%;transform:translateZ(30px)}
-.hv{text-align:center;margin-top:4px;transform:translateZ(54px)}
+.glass::before{content:'';position:absolute;inset:-1px;border-radius:inherit;transform:translateZ(-36px);background:linear-gradient(135deg,color-mix(in srgb,var(--a1) 30%,transparent),color-mix(in srgb,var(--a2) 22%,transparent));filter:blur(14px);opacity:.55}
+.glass .hg{width:88%}
+.hv{text-align:center;margin-top:4px}
 .hv b{display:block;font:700 clamp(36px,5vw,54px)/1 var(--hd);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .hv small{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:99px;font-weight:700;font-size:12.5px;color:#06140f;background:var(--c,#34c88a);transition:background .5s}
 .orbit{position:absolute;inset:-4% -8%;border-radius:50%;transform:translateZ(-10px) rotateX(74deg);transform-style:preserve-3d}
