@@ -6,19 +6,59 @@ Calcule seu **IMC**, veja a **faixa de peso saudável** para a sua altura, seu *
 
 ## O que tem
 
-- **Calculadora** com validação de cada campo e máscara automática: a vírgula entra sozinha na altura (172 → 1,72) e no peso (685 → 68,5).
-- **Resultado** com medidor animado, categoria da OMS, faixa de peso saudável, metabolismo basal, gasto diário, água e calorias por refeição.
-- **Cuidados**: para menores de 18 anos, indica as curvas de crescimento em vez das faixas de adultos. Para 65 anos ou mais, mostra um aviso, e para IMC muito baixo, uma recomendação de procurar um médico.
-- **Dicas** em cartões 3D que viram, com filtros por tema.
-- **FAQ** com 12 perguntas e busca.
+**Calculadora**
+- Validação de cada campo e máscara automática: a vírgula entra sozinha na altura (172 → 1,72) e no peso (685 → 68,5).
+- Mostra medidor animado, categoria da OMS, faixa de peso saudável, metabolismo basal, gasto diário, água e calorias por refeição.
+- Botões para registrar o peso do dia e salvar no perfil.
+- Cuidados para menores de 18 anos, idosos e IMC muito baixo.
+
+**Acompanhamento** (tudo fica guardado só no seu navegador)
+- **Painel**:
+  - peso atual com variação e IMC
+  - água de hoje e exercício da semana, com botões rápidos (+250 ml, +30 min…)
+  - semana, sequência de dias e gráficos de 90 dias, 14 dias e 8 semanas
+  - lembrete para baixar a cópia de segurança
+- **Registrar**:
+  - peso, cintura, água, exercício (minutos e tipo), refeições, disposição (1 a 5) e observação, em qualquer dia
+  - prévia do IMC do dia
+  - editar e excluir com confirmação e botão Desfazer
+  - histórico com filtros, busca e "mostrar mais"
+- **Gráficos**:
+  - períodos de 7 dias a 5 anos, "Tudo" ou personalizado
+  - agrupamento automático por dia, semana, mês ou ano (no máximo ~120 pontos), então 30 anos de dados abrem sem travar
+  - peso com faixa saudável e meta, IMC, água, exercício, refeições, disposição, cintura e exercício por dia da semana
+  - feitos em SVG, sem biblioteca: se adaptam a qualquer tela e mostram o valor ao passar o mouse, tocar ou usar as setas do teclado
+- **Calendário**:
+  - visão de mês ou do ano inteiro, até 30 anos atrás
+  - cor por dias registrados, água, exercício, disposição ou peso
+  - toque em um dia para ver, editar ou excluir; mostra também o total por ano
+- **Metas e perfil**:
+  - nome, sexo, nascimento (a idade se atualiza sozinha), altura e atividade
+  - metas de peso (com data opcional), água, exercício semanal e refeições
+  - progresso com tendência das últimas semanas
+- **Configurações**:
+  - tema escuro, claro ou do sistema, e liga/desliga do 3D
+  - cópia de segurança (.json) e planilha (.csv) para Excel e Google Planilhas
+  - importar arrastando o arquivo, com prévia, validação linha a linha e escolha entre juntar ou substituir
+  - modelo de planilha e apagar tudo
+
+**Outros**
+- **Dicas** em cartões 3D com filtros, **FAQ** com busca, página **Sobre**.
 - **Nina (chat)**:
-  - calcula o IMC direto da conversa ("70 kg e 1,70 m") e preenche a calculadora
-  - explica o seu resultado e responde às perguntas da FAQ
-  - aceita comandos (`/ajuda`, `/limpar`, `/tema`, `/3d`…)
-  - em mensagens de sofrimento, indica o CVV (188) e o SAMU (192)
-- **Visual 3D**: hélice de DNA em 3D no fundo (canvas, sem bibliotecas), medidor 3D flutuando, cartões que inclinam com o mouse e transições 3D entre páginas.
-- **Tema claro e escuro**, mais um **modo leve** que desliga as animações.
-- **Responsivo**: celular (com menu na parte de baixo), tablet e computador.
+  - calcula o IMC pela conversa e responde dúvidas
+  - registra no painel ("hoje pesei 70,5 kg", "bebi 2 copos", "caminhei 30 min", "ontem corri 1h"), sempre pedindo confirmação, com Desfazer
+  - resume seu progresso e quanto falta para a meta
+  - em mensagens de sofrimento, indica o CVV (188)
+- **Visual 3D**: hélice de DNA no fundo, medidor 3D, cartões com inclinação e transições entre páginas. Tem modo leve.
+- **Responsivo**: menu inferior no celular e no tablet, menu completo no computador.
+
+## Feito para durar
+
+- HTML, CSS e JavaScript puro, sem bibliotecas, sem etapa de build e sem serviços externos (só as fontes do Google, que têm fonte reserva do sistema).
+- Os dados têm número de versão e uma função de migração, então cópias antigas continuam abrindo em versões futuras.
+- Cada valor é validado ao ler e ao importar. Se o armazenamento estiver corrompido, o site guarda uma cópia do conteúdo estragado antes de recomeçar.
+- As datas são tratadas no horário local, ao meio-dia, para que horário de verão e anos bissextos não causem erros.
+- Testado com 30 anos de registros diários (10.981 dias): salvar leva cerca de 75 ms e os gráficos cerca de 20 ms.
 
 ## Desempenho
 
@@ -38,16 +78,19 @@ Calcule seu **IMC**, veja a **faixa de peso saudável** para a sua altura, seu *
 
 ## Privacidade
 
-Tudo é calculado no navegador. Nenhum dado é enviado, e uma política de segurança (CSP) bloqueia scripts externos e conexões. O site só guarda no aparelho o tema escolhido e se o 3D está ligado.
+Tudo é calculado e guardado no navegador (localStorage). Nenhum dado é enviado, e uma política de segurança (CSP) bloqueia scripts externos e conexões. Para levar seus registros a outro aparelho, use a cópia de segurança em Configurações.
 
 ## Estrutura
 
 ```
-index.html        páginas: calculadora, dicas, FAQ e sobre
+index.html        páginas: calculadora, painel, registrar, gráficos, calendário, metas, configurações, dicas, FAQ e sobre
 css/style.css     visual, temas e layout responsivo
 js/tema.js        aplica o tema antes de a página aparecer
 js/fx.js          hélice 3D, inclinação dos cartões, revelação ao rolar
-js/app.js         cálculos, dicas, FAQ, chat da Nina e navegação
+js/dados.js       datas, armazenamento com versão e migração, importar e exportar
+js/graficos.js    gráficos em SVG (linha e barras) e agrupamento por período
+js/app.js         calculadora, dicas, FAQ, chat da Nina e navegação
+js/painel.js      painel, registrar, gráficos, calendário, metas e configurações
 images/favicon.svg
 ```
 
