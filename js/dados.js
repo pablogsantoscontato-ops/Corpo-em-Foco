@@ -51,7 +51,7 @@ const CAMPOS=[
   {k:'exTipo',n:'Tipo de exercício',txt:40,csv:'exercicio_tipo'},
   {k:'ref',n:'Refeições',u:'',min:0,max:20,dec:0,csv:'refeicoes'},
   {k:'disp',n:'Disposição',u:'',min:1,max:5,dec:0,csv:'disposicao'},
-  {k:'nota',n:'Observação',txt:500,csv:'nota'}];
+  {k:'nota',n:'Observação',txt:2000,csv:'nota'}];
 const DISP=['','Muito baixa','Baixa','Normal','Boa','Ótima'];
 function numOk(v,c){if(v===''||v==null)return null;const n=typeof v==='number'?v:+String(v).trim().replace(/\s/g,'').replace(',','.');
   if(!isFinite(n)||n<c.min||n>c.max)return undefined;const f=Math.pow(10,c.dec);return Math.round(n*f)/f}
@@ -69,7 +69,14 @@ function limpaDia(o){if(!o||typeof o!=='object')return null;const r={};
 
 /* ================= armazenamento ================= */
 const KEY='cf-dados',VERSAO=2;
-const novo=()=>({v:VERSAO,perfil:{nome:'',sexo:'f',nasc:'',altura:null,atividade:1.375},metas:{peso:null,pesoData:'',agua:null,exSemana:150,refeicoes:null,trSemana:null},dias:{},cfg:{criado:Date.now()}});
+/* atividade física pelos dias de exercício na semana (0 a 7): vira o fator do gasto diário.
+   Vai de 1,2 (sem exercício) a 1,725 (todo dia), como nas tabelas de Mifflin-St Jeor. */
+const ATV={
+  fator:d=>Math.round((1.2+0.075*Math.max(0,Math.min(7,d|0)))*1000)/1000,
+  dias:f=>Math.max(0,Math.min(7,Math.round((+f-1.2)/0.075))),
+  nome:d=>d<=0?'Sem exercício':d<=2?'Leve':d<=4?'Moderada':d<=6?'Alta':'Muito alta',
+  texto:d=>d<=0?'Não faço exercício':d===1?'1 dia por semana':d+' dias por semana'};
+const novo=()=>({v:VERSAO,perfil:{nome:'',sexo:'f',nasc:'',altura:null,atividade:1.35,diasEx:2},metas:{peso:null,pesoData:'',agua:null,exSemana:150,refeicoes:null,trSemana:null},dias:{},cfg:{criado:Date.now()}});
 /* migração: cada versão futura ganha um passo aqui, e cópias antigas continuam abrindo */
 function migra(d){if(!d||typeof d!=='object')return novo();
   const n=novo();
@@ -79,7 +86,9 @@ function migra(d){if(!d||typeof d!=='object')return novo();
   n.perfil.sexo=p.sexo==='m'?'m':'f';
   n.perfil.nasc=D.ok(p.nasc)?p.nasc:'';
   n.perfil.altura=numOk(p.altura,{min:50,max:250,dec:1})||null;
-  n.perfil.atividade=[1.2,1.375,1.55,1.725].includes(+p.atividade)?+p.atividade:1.375;
+  /* dias de exercício na semana (0 a 7); perfis antigos tinham só o fator: vira o dia mais próximo */
+  const de=Number.isInteger(+p.diasEx)&&p.diasEx!==''&&p.diasEx!=null&&+p.diasEx>=0&&+p.diasEx<=7?+p.diasEx:(isFinite(+p.atividade)&&+p.atividade>=1.2&&+p.atividade<=1.8?ATV.dias(p.atividade):2);
+  n.perfil.diasEx=de;n.perfil.atividade=ATV.fator(de);
   n.metas.peso=numOk(m.peso,{min:20,max:350,dec:1})||null;
   n.metas.pesoData=D.ok(m.pesoData)?m.pesoData:'';
   n.metas.agua=numOk(m.agua,{min:500,max:10000,dec:0})||null;
@@ -109,21 +118,27 @@ function carrega(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){ok=fa
       DADOS=novo()}}
   else DADOS=novo()}
 /* grava só se mudou (regravar igual faz as outras abas recarregarem à toa) */
-function grava(){try{const t=JSON.stringify(empacota(DADOS));if(localStorage.getItem(KEY)!==t)localStorage.setItem(KEY,t);return true}catch(e){ok=false;aviso('Não consegui salvar neste aparelho (memória cheia ou modo privado). Entre na sua conta para não perder seus registros.');return false}}
+function grava(){if(DEMO)return true;try{const t=JSON.stringify(empacota(DADOS));if(localStorage.getItem(KEY)!==t)localStorage.setItem(KEY,t);return true}catch(e){ok=false;if(!avisouEspaco){avisouEspaco=true;aviso(CF.N&&CF.N.logado()?'Este aparelho está sem espaço para a cópia local, mas seus registros continuam salvos na sua conta.':'Não consegui salvar neste aparelho (memória cheia ou modo privado). Entre na sua conta para não perder seus registros.')}return false}}
+let avisouEspaco=false;
 /* avisa a tela; e a conta, se a mudança foi feita aqui (o que veio da conta não volta para ela) */
-let silencio=0;const ganchos=[];
+let silencio=0,DEMO=null;const ganchos=[];
 function avisa(info){fns.forEach(f=>{try{f(info)}catch(e){console.error(e)}})}
-function muda(info){grava();if(!silencio)ganchos.forEach(f=>{try{f(info)}catch(e){console.error(e)}});avisa(info)}
+function muda(info){grava();if(!silencio&&!DEMO)ganchos.forEach(f=>{try{f(info)}catch(e){console.error(e)}});avisa(info)}
 /* texto do valor com as chaves em ordem: compara sem ligar para a ordem */
 function canon(v){if(Array.isArray(v))return'['+v.map(canon).join(',')+']';if(v&&typeof v==='object')return'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';return JSON.stringify(v??null)}
 function aviso(m){document.dispatchEvent(new CustomEvent('cf:aviso',{detail:m}))}
 carrega();
 /* outra aba mudou os dados: recarrega */
-addEventListener('storage',e=>{if(e.key===KEY&&e.oldValue!==e.newValue){carrega();avisa({ext:1})}});
+addEventListener('storage',e=>{if(e.key===KEY&&e.oldValue!==e.newValue&&!DEMO){carrega();avisa({ext:1})}});
 
 const S={
   VERSAO,CAMPOS,DISP,limpaDia,
   get disponivel(){return ok},
+  ATV,
+  /* ---- demonstração: troca os dados da tela por dados inventados (só na memória) ---- */
+  get demo(){return DEMO},
+  entrarDemo(d,info){if(!DEMO)DEMO={inicio:D.INICIO};D.INICIO=info.inicio;DEMO.nome=info.nome;DADOS=migra(d);sessionStorage.setItem('cf-demo',JSON.stringify(info));avisa({tudo:1,demo:1})},
+  sairDemo(){if(!DEMO)return;D.INICIO=DEMO.inicio;DEMO=null;try{sessionStorage.removeItem('cf-demo')}catch(e){}carrega();avisa({tudo:1,demo:1})},
   get d(){return DADOS},
   canon,
   /* a conta escuta as mudanças feitas neste aparelho */

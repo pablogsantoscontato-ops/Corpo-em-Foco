@@ -824,3 +824,38 @@ html.z1 :is(main,footer,.modal,.toast,.fab),html.z2 :is(main,footer,.modal,.toas
 @media (max-width:400px){.tools{gap:4px}.tools .ic{min-width:34px;height:34px;padding:0 6px}.tools .ic svg{width:17px;height:17px}.ct-mini-av{width:22px;height:22px}}
 @media (max-width:350px){.top .logo{font-size:15px;gap:7px}.top .logo .mark{width:30px;height:30px}}
 .ct-card .btn svg{width:18px;height:18px;flex:none}
+
+/* ---------- topo limpo: um botão "Aa" (texto, tema, animações) + conta ---------- */
+.tools{align-items:center}
+.ap-w{position:relative}
+.ap-b{font:800 15px/1 var(--hd);letter-spacing:-.02em}
+.ap-b[aria-expanded=true]{color:var(--tx);border-color:var(--bd2)}
+.ap{position:absolute;top:calc(100% + 10px);right:0;z-index:60;width:290px;padding:14px;border-radius:16px;background:var(--card-s);border:1px solid var(--bd);box-shadow:var(--sh-h),0 24px 50px -20px rgba(0,0,0,.6);animation:intro .2s var(--ease)}
+.ap-t{margin:0 0 7px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.ap-t:not(:first-child){margin-top:14px}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--card2);border:1px solid var(--bd)}
+.seg3 button{min-height:40px;padding:0 4px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mu);transition:background .2s,color .2s}
+.seg3 button[aria-pressed=true]{background:var(--card-s);color:var(--tx);box-shadow:0 0 0 1px var(--bd2)}
+.seg3 button:focus-visible{outline:2px solid var(--a1);outline-offset:1px}
+.ap-sw{margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}
+.ap-sw small{display:block;color:var(--mu);font-size:12.5px;font-weight:500;margin-top:2px}
+@media (max-width:1020px){.ap{position:fixed;top:72px;right:12px;width:min(300px,calc(100% - 24px))}}
+
+/* ---------- atividade física: dias por semana ---------- */
+.dias-ex{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--card2);border:1px solid var(--bd)}
+.dias-ex button{min-height:40px;border-radius:9px;font-weight:700;font-size:15px;color:var(--mu);transition:background .2s,color .2s}
+.dias-ex button[aria-pressed=true]{background:var(--a1);color:#04140f}
+.dias-ex button:focus-visible{outline:2px solid var(--a1);outline-offset:1px}
+.dias-ex-t{display:block;margin-top:6px;color:var(--mu)}
+
+/* ---------- o que fazer agora (resultado do IMC) ---------- */
+.passos-l{margin:0 0 10px;padding-left:22px;display:grid;gap:10px;line-height:1.6;font-size:16px}
+.passos-l li::marker{color:var(--a1);font-weight:800}
+.nina-l{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}
+
+/* ---------- demonstração ---------- */
+.demo-op{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.demo-op .btn{flex:1 1 110px}
+.demo-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 10px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#f2b84b 14%,var(--card));border:1px solid color-mix(in srgb,#f2b84b 45%,transparent);font-size:14.5px;line-height:1.45}
+.demo-bar[hidden]{display:none}
+@media (max-width:520px){.demo-bar .btn{width:100%}}

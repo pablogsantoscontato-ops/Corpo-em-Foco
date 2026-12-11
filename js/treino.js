@@ -56,7 +56,7 @@ function limpaTr(a){if(!Array.isArray(a))return null;const r=[];
     let min=num(t.min,0,1440,0);if(ini!=null&&fim!=null&&fim!==ini){let d=fim-ini;if(d<0)d+=1440;min=d}
     if(min)o.min=min;
     const km=num(t.km,0,1000,2);if(km)o.km=km;
-    const ob=typeof t.obs==='string'?t.obs.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,'').trim().slice(0,300):'';if(ob)o.obs=ob;
+    const ob=typeof t.obs==='string'?t.obs.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,'').trim().slice(0,1000):'';if(ob)o.obs=ob;
     const g=Array.isArray(t.g)?[...new Set(t.g.filter(x=>GK[x]))]:[];if(g.length)o.g=g;
     const nm=txt(t.nome,40);if(nm)o.nome=nm;
     const it=[];if(Array.isArray(t.it))for(const x of t.it.slice(0,40)){if(!x||typeof x!=='object')continue;const n=txt(x.n,60);if(!n)continue;const y={n};

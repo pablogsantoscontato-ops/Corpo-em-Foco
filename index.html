@@ -46,18 +46,23 @@
       <a href="#config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</a>
     </div>
     <div class="tools">
+      <div class="ap-w">
+        <button class="ic ap-b" id="apB" type="button" aria-expanded="false" aria-controls="ap" title="Tamanho do texto, tema e animações" aria-label="Tamanho do texto, tema e animações"><span aria-hidden="true">Aa</span></button>
+        <div class="ap" id="ap" hidden role="dialog" aria-label="Aparência">
+          <p class="ap-t" id="apZL">Tamanho do texto</p>
+          <div class="seg3" id="apZoom" role="group" aria-labelledby="apZL"><button type="button" data-v="0">Normal</button><button type="button" data-v="1">Grande</button><button type="button" data-v="2">Maior</button></div>
+          <p class="ap-t" id="apTL">Tema</p>
+          <div class="seg3" id="apTema" role="group" aria-labelledby="apTL"><button type="button" data-v="dark">Escuro</button><button type="button" data-v="light">Claro</button><button type="button" data-v="system">Automático</button></div>
+          <label class="sw ap-sw"><input type="checkbox" id="fx3d"><span class="sw-t"></span><span><b>Animações 3D</b><small>Desligue se o aparelho ficar lento.</small></span></label>
+        </div>
+      </div>
       <a class="ic ct-btn" id="contaB" href="#conta" aria-label="Entrar ou criar conta (opcional)" title="Entrar ou criar conta (opcional)"></a>
-      <button class="ic" id="zoomB" type="button" title="Aumentar o texto" aria-label="Tamanho do texto: normal. Toque para aumentar">A+</button>
-      <button class="ic" id="fx3d" aria-pressed="true" title="Ligar ou desligar as animações 3D">3D</button>
-      <button class="ic" id="tg" title="Alternar tema claro ou escuro" aria-label="Alternar tema claro ou escuro">
-        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      </button>
     </div>
   </div>
 </header>
 
 <main id="main" class="wrap">
+<div class="demo-bar" id="demoBar" hidden role="status"><span id="demoTxt"></span><button class="btn pri sm" type="button" id="demoSair">Sair da demonstração</button></div>
 <!-- =================== CALCULADORA =================== -->
 <section class="page" id="p-home" data-title="Corpo em Foco · IMC, peso saudável e hábitos">
   <div class="hero">
@@ -86,13 +91,13 @@
   <div class="calc-grid" id="calc">
     <div class="card form-card rv">
       <h2>Seus dados</h2>
-      <p class="sub" style="margin:0">Preencha e toque em ver resultado. Nada sai do seu aparelho.</p>
+      <p class="sub" style="margin:0">Preencha e toque em <b>Ver meu resultado</b>.</p>
       <div class="form" id="form">
         <div class="f full"><span class="lab" id="sexL">Sexo biológico</span><div class="seg" id="sex" role="group" aria-labelledby="sexL"><button type="button" data-v="f" aria-pressed="true">Feminino</button><button type="button" data-v="m" aria-pressed="false">Masculino</button></div></div>
         <div class="f"><label for="age">Idade</label><div class="inp"><input id="age" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="25"><span>anos</span></div><div class="err" id="e-age"></div></div>
         <div class="f"><label for="h">Altura</label><div class="inp"><input id="h" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="1,70"><span>m</span></div><div class="err" id="e-h"></div></div>
         <div class="f"><label for="w">Peso</label><div class="inp"><input id="w" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="70,5"><span>kg</span></div><div class="err" id="e-w"></div></div>
-        <div class="f"><label for="act">Atividade física</label><select id="act"><option value="1.2">Sedentário</option><option value="1.375" selected>Leve (1 a 3 dias/sem.)</option><option value="1.55">Moderada (3 a 5 dias)</option><option value="1.725">Intensa (6 a 7 dias)</option></select></div>
+        <div class="f full"><span class="lab" id="actL">Quantos dias por semana você faz exercício?</span><div class="dias-ex" id="act" role="group" aria-labelledby="actL"></div><small class="op dias-ex-t" id="actT"></small></div>
         <div class="f full"><span class="lab" id="mealsL">Refeições por dia</span><div class="meals" id="meals" role="group" aria-labelledby="mealsL"></div></div>
       </div>
       <div class="go-row"><button class="btn pri" id="calcb" type="button">Ver meu resultado</button><p class="sub">É só digitar os números: a vírgula entra sozinha.</p></div>
@@ -119,6 +124,8 @@
     <div class="stats c4" id="st"></div>
     <h2 class="sec rv">O que isso <span class="grad">quer dizer</span></h2>
     <div class="notes" id="notes"></div>
+    <h2 class="sec rv">O que fazer <span class="grad">agora</span></h2>
+    <div class="card passos rv" id="passos"></div>
   </section>
 </section>
 
@@ -141,7 +148,7 @@
         <div class="f full tr-f0"><div class="tr-hd"><span class="lab">Treinos e exercícios</span><button class="btn pri sm" id="rTrAdd" type="button">+ Adicionar treino</button></div><div class="tr-list" id="rTr"></div><small class="op">Cada treino é salvo na hora. Dá para ter mais de um no mesmo dia.</small></div>
         <div class="f full"><span class="lab" id="rRefL">Refeições</span><div class="meals" id="rRef" role="group" aria-labelledby="rRefL"></div></div>
         <div class="f full"><span class="lab" id="rDispL">Disposição do dia</span><div class="disp" id="rDisp" role="group" aria-labelledby="rDispL"></div></div>
-        <div class="f full"><label for="rNota">Observação <small class="op">(opcional)</small></label><textarea id="rNota" class="txt" maxlength="500" rows="3" placeholder="Como você se sentiu, o que comeu de diferente…"></textarea><small class="cnt2" id="rNotaC">0/500</small></div>
+        <div class="f full"><label for="rNota">Observação <small class="op">(opcional)</small></label><textarea id="rNota" class="txt" maxlength="2000" rows="4" placeholder="Como você se sentiu, o que comeu de diferente…"></textarea><small class="cnt2" id="rNotaC">0/2000</small></div>
       </div>
       <p class="prev" id="rPrev"></p>
       <div class="go-row"><button class="btn pri" id="rSalva" type="button">Salvar o dia</button><button class="btn ghost" id="rLimpa" type="button">Limpar campos</button><button class="btn danger" id="rDel" type="button" hidden>Excluir este dia</button></div>
@@ -191,7 +198,7 @@
         <div class="f full"><span class="lab" id="mSexL">Sexo biológico</span><div class="seg" id="mSex" role="group" aria-labelledby="mSexL"><button type="button" data-v="f" aria-pressed="true">Feminino</button><button type="button" data-v="m" aria-pressed="false">Masculino</button></div></div>
         <div class="f"><label for="mNasc">Data de nascimento</label><input type="date" id="mNasc" class="dt"></div>
         <div class="f"><label for="mAlt">Altura</label><div class="inp"><input id="mAlt" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="1,70"><span>m</span></div><div class="err" id="e-mAlt"></div></div>
-        <div class="f full"><label for="mAtv">Atividade física</label><select id="mAtv"><option value="1.2">Sedentário</option><option value="1.375">Leve (1 a 3 dias/sem.)</option><option value="1.55">Moderada (3 a 5 dias)</option><option value="1.725">Intensa (6 a 7 dias)</option></select></div>
+        <div class="f full"><span class="lab" id="mAtvL">Quantos dias por semana você faz exercício?</span><div class="dias-ex" id="mAtv" role="group" aria-labelledby="mAtvL"></div><small class="op dias-ex-t" id="mAtvT"></small></div>
       </div>
       <h2 class="h2b">Suas metas</h2>
       <div class="form">
@@ -229,12 +236,16 @@
   <div class="cfg-grid">
     <div class="card"><h2>Aparência</h2>
       <div class="f"><span class="lab" id="tmL">Tema</span><div class="seg3" id="cfTema" role="group" aria-labelledby="tmL"><button type="button" data-v="dark">Escuro</button><button type="button" data-v="light">Claro</button><button type="button" data-v="system">Do sistema</button></div></div>
-      <div class="f"><span class="lab" id="zmL">Tamanho do texto</span><div class="seg3" id="cfZoom" role="group" aria-labelledby="zmL"><button type="button" data-v="0">Normal</button><button type="button" data-v="1">Grande</button><button type="button" data-v="2">Muito grande</button></div><small class="op">Também dá para trocar no botão A+ no topo da página.</small></div>
+      <div class="f"><span class="lab" id="zmL">Tamanho do texto</span><div class="seg3" id="cfZoom" role="group" aria-labelledby="zmL"><button type="button" data-v="0">Normal</button><button type="button" data-v="1">Grande</button><button type="button" data-v="2">Muito grande</button></div><small class="op">Também dá para trocar no botão <b>Aa</b>, no topo da página.</small></div>
       <label class="sw"><input type="checkbox" id="cf3d"><span class="sw-t"></span><span><b>Animações 3D</b><small>Desligue em aparelhos mais simples ou se preferir menos movimento.</small></span></label>
     </div>
     <div class="card"><h2>Seus dados</h2><div id="cfInfo" class="cf-info"></div><div id="cfConta"></div>
       <div class="cf-btns"><button class="btn ghost" id="cfCsv" type="button">Baixar planilha (.csv)</button><button class="btn ghost" id="cfCsvT" type="button">Planilha de treinos (.csv)</button></div>
       <p class="sub sm-t">As planilhas abrem no Excel e no Google Planilhas; a de treinos tem uma linha por exercício, com séries, repetições e carga.</p>
+    </div>
+    <div class="card wide2"><h2>Demonstração</h2>
+      <p class="sub">Veja como o site fica com muitos registros, sem digitar nada. Os dados são inventados, ficam só nesta aba e <b>não vão para a sua conta</b>. Seus registros continuam guardados e voltam quando você sair da demonstração.</p>
+      <div class="demo-op" id="cfDemo"></div>
     </div>
     <div class="card wide2 danger-zone"><h2>Apagar dados</h2><p class="sub" id="cfApagaT">Remove todos os registros, perfil e metas deste aparelho.</p><button class="btn danger" id="cfApaga" type="button">Apagar todos os meus dados</button></div>
   </div>
@@ -350,7 +361,7 @@
         <div class="tr-q tr-qd" id="trDurQ"></div>
         <div class="tr-dm"><div class="inp"><input id="trMin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="ou digite"><span>min</span></div><p class="tr-note" id="trDur"></p></div></div>
       <div class="f" id="trKmF" hidden><label for="trKm">Distância <small class="op">(opcional)</small></label><div class="tr-dm"><div class="inp"><input id="trKm" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="5"><span>km</span></div><p class="tr-note" id="trRit"></p></div></div>
-      <div class="f"><label for="trObs">Descrição <small class="op">(opcional)</small></label><textarea id="trObs" class="txt" rows="2" maxlength="300" placeholder="Como foi, onde treinou, o que sentiu…"></textarea></div>
+      <div class="f"><label for="trObs">Descrição <small class="op">(opcional)</small></label><textarea id="trObs" class="txt" rows="3" maxlength="1000" placeholder="Como foi, onde treinou, o que sentiu…"></textarea></div>
       <button class="tr-mais" type="button" id="trMaisB" aria-expanded="false" aria-controls="trMais"><span>Mais detalhes</span><small>horário, grupos musculares, exercícios, séries e cargas</small></button>
       <div class="tr-maisc" id="trMais" hidden>
         <div class="f"><span class="lab" id="trTipoL">Tipo</span><div class="chips-s" id="trTipo" role="group" aria-labelledby="trTipoL"></div></div>
@@ -377,6 +388,7 @@
 <script src="js/fx.js"></script>
 <script src="js/treino.js"></script>
 <script src="js/dados.js"></script>
+<script src="js/demo.js"></script>
 <script src="js/nuvem.js"></script>
 <script src="js/graficos.js"></script>
 <script src="js/app.js"></script>

@@ -250,9 +250,9 @@ document.querySelectorAll('#p-registrar .qadd').forEach(q=>q.onclick=e=>{const b
 $('rRef').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;R.ref=R.ref===n?null:n;$('rRef').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.n===R.ref)));R.sujo=true};
 $('rDisp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;R.disp=R.disp===n?null:n;$('rDisp').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.n===R.disp)));R.sujo=true};
 ['rPeso','rCint','rAgua','rNota'].forEach(id=>$(id).addEventListener('input',()=>{R.sujo=true;prevR()}));
-$('rNota').addEventListener('input',()=>{$('rNotaC').textContent=$('rNota').value.length+'/500'});
+$('rNota').addEventListener('input',()=>{$('rNotaC').textContent=$('rNota').value.length+'/2000'});
 function carrega(k){R.k=k;R.sujo=false;$('rData').value=k;const d=ST.dia(k)||{};
-  $('rPeso').value=fmtIn(d.peso,1);$('rCint').value=fmtIn(d.cintura,1);$('rAgua').value=fmtIn(d.agua,0);$('rNota').value=d.nota||'';$('rNotaC').textContent=(d.nota||'').length+'/500';
+  $('rPeso').value=fmtIn(d.peso,1);$('rCint').value=fmtIn(d.cintura,1);$('rAgua').value=fmtIn(d.agua,0);$('rNota').value=d.nota||'';$('rNotaC').textContent=(d.nota||'').length+'/2000';
   R.ref=d.ref!=null?Math.min(8,d.ref):null;R.disp=d.disp||null;
   $('rRef').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.n===R.ref)));$('rDisp').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.n===R.disp)));
   ['rPeso','rCint','rAgua'].forEach(id=>err(id));trLista();
@@ -272,7 +272,7 @@ $('rData').addEventListener('change',async()=>{const k=$('rData').value;if(!D.ok
 $('rSalva').onclick=()=>{const o=leR();if(!o){const b=document.querySelector('#p-registrar .f.bad input');if(b){shake(b);b.focus()}return}
   if(!ST.limpaDia(o)){if(ST.dia(R.k)){$('rDel').click();return}toast('Preencha pelo menos um campo para salvar.');shake($('rSalva'));return}
   const k=R.k,r=ST.setDia(k,o);R.sujo=false;toast(r.antes?'Registro atualizado.':'Dia salvo!',()=>{ST.restaura(k,r.antes);carrega(k)});carrega(k)};
-$('rLimpa').onclick=()=>{['rPeso','rCint','rAgua','rNota'].forEach(id=>$(id).value='');R.ref=R.disp=null;$('rRef').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));$('rDisp').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));$('rNotaC').textContent='0/500';R.sujo=!!ST.dia(R.k);prevR()};
+$('rLimpa').onclick=()=>{['rPeso','rCint','rAgua','rNota'].forEach(id=>$(id).value='');R.ref=R.disp=null;$('rRef').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));$('rDisp').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));$('rNotaC').textContent='0/2000';R.sujo=!!ST.dia(R.k);prevR()};
 $('rDel').onclick=async()=>{const k=R.k;if(!ST.dia(k))return;if(!(await ask('Excluir este dia?',`O registro de ${D.rel(k)} será apagado. Você pode desfazer logo em seguida.`,'Excluir',true)))return;
   const r=ST.delDia(k);toast('Registro excluído.',()=>{ST.restaura(k,r.antes);carrega(k)});carrega(k)};
 /* histórico */
@@ -442,12 +442,13 @@ function prevM(){const a=lerN($('mAlt').value),p=lerN($('mPeso').value);if(!(a>=
 /* com conta, sexo e nascimento vêm do perfil da conta (mudam em Minha conta, 1 vez por dia) */
 const M={sujo:false};
 $('p-metas').addEventListener('input',()=>{M.sujo=true});$('p-metas').addEventListener('click',e=>{if(e.target.closest('.seg button,.form button'))M.sujo=true});
+diasEx('mAtv',2);
 function travaPerfil(){const lg=N.logado();$('mSex').querySelectorAll('button').forEach(b=>b.disabled=lg);$('mNasc').disabled=lg;
   let n=$('mContaP');if(lg&&!n){n=document.createElement('p');n.id='mContaP';n.className='sub ct-mini full';n.innerHTML='Sexo e nascimento são do perfil da sua conta: mude em <a href="#conta?completar=1">Minha conta</a> (uma vez por dia).';$('mNasc').closest('.f').after(n)}
   if(n)n.hidden=!lg}
 N.assinar(()=>{if(cur==='metas')travaPerfil()});
 function metas(){const p=ST.d.perfil,m=ST.d.metas;M.sujo=false;travaPerfil();
-  $('mNome').value=p.nome;segSet($('mSex'),p.sexo);$('mNasc').value=p.nasc;$('mAlt').value=p.altura?(p.altura/100).toFixed(2).replace('.',','):'';$('mAtv').value=String(p.atividade);
+  $('mNome').value=p.nome;segSet($('mSex'),p.sexo);$('mNasc').value=p.nasc;$('mAlt').value=p.altura?(p.altura/100).toFixed(2).replace('.',','):'';diasSet('mAtv',p.diasEx);
   $('mPeso').value=fmtIn(m.peso,1);$('mPData').value=m.pesoData;$('mAgua').value=fmtIn(m.agua,0);$('mAgua').placeholder='auto: '+f0(ST.metaAgua());$('mEx').value=String(m.exSemana);$('mTr').value=fmtIn(m.trSemana,0);$('mRef').value=fmtIn(m.refeicoes,0);
   ['mAlt','mPeso','mAgua','mEx','mTr','mRef'].forEach(id=>err(id));prevM();progMetas()}
 function progMetas(){const h=D.hoje(),m=ST.d.metas,pu=ST.ultimo('peso'),cards=[];
@@ -467,7 +468,7 @@ function progMetas(){const h=D.hoje(),m=ST.d.metas,pu=ST.ultimo('peso'),cards=[]
 $('mSalva').onclick=()=>{const a=campo('mAlt',.5,2.5,'Use uma altura entre 0,50 e 2,50 m.'),p=campo('mPeso',20,350,'Use um peso entre 20 e 350 kg.'),ag=campo('mAgua',500,10000,'Use de 500 a 10.000 ml, ou deixe em branco.'),ex=campo('mEx',0,3000,'Use de 0 a 3.000 min.'),rf=campo('mRef',1,12,'Use de 1 a 12.'),tr=campo('mTr',1,14,'Use de 1 a 14 treinos.');
   if(![a,p,ag,ex,rf,tr].every(x=>x.ok)){const b=document.querySelector('#p-metas .f.bad input');if(b){shake(b);b.focus()}return}
   const n=$('mNasc').value,pd=$('mPData').value;
-  ST.perfil({nome:$('mNome').value,sexo:segVal($('mSex')),nasc:D.ok(n)&&n<=D.hoje()?n:'',altura:a.v?Math.round(a.v*1000)/10:null,atividade:+$('mAtv').value});
+  ST.perfil({nome:$('mNome').value,sexo:segVal($('mSex')),nasc:D.ok(n)&&n<=D.hoje()?n:'',altura:a.v?Math.round(a.v*1000)/10:null,diasEx:diasVal('mAtv')});
   ST.metas({peso:p.v,pesoData:D.ok(pd)&&pd>D.hoje()?pd:'',agua:ag.v,exSemana:ex.v==null?150:ex.v,refeicoes:rf.v,trSemana:tr.v});
   toast(N.logado()?'Perfil e metas salvos na sua conta.':'Perfil e metas salvos.');metas();preencheCalc(true)};
 
@@ -480,7 +481,7 @@ document.addEventListener('cf:zoom',()=>segSet($('cfZoom'),zoomAtual()));
 $('cf3d').onchange=()=>set3d($('cf3d').checked);
 document.addEventListener('cf:3d',()=>{$('cf3d').checked=FX.on});
 document.addEventListener('cf:tema',()=>segSet($('cfTema'),temaAtual()));
-function config(){segSet($('cfTema'),temaAtual());segSet($('cfZoom'),zoomAtual());$('cf3d').checked=FX.on;const ks=ST.chaves(),s=N.estado,lg=!!s.usuario;
+function config(){demoOps();segSet($('cfTema'),temaAtual());segSet($('cfZoom'),zoomAtual());$('cf3d').checked=FX.on;const ks=ST.chaves(),s=N.estado,lg=!!s.usuario;
   const h=`<div><b>${f0(ks.length)}</b><span>dias registrados</span></div><div><b>${ks.length?D.curta(ks[0]):'–'}</b><span>primeiro registro</span></div>`+(!lg&&!ST.disponivel?'<div style="grid-column:1/-1"><b class="err-b">Atenção</b><span>Este navegador não está deixando salvar (modo privado?). Entre na sua conta para não perder nada.</span></div>':'');
   if($('cfInfo').dataset.h!==h){$('cfInfo').innerHTML=h;$('cfInfo').dataset.h=h}
   const c=lg?`<p class="cf-ct ok"><span>${esc(C.conta.textoStatus(s)[1])}</span><a class="btn ghost sm" href="#conta">Minha conta</a></p>`
@@ -489,6 +490,12 @@ function config(){segSet($('cfTema'),temaAtual());segSet($('cfZoom'),zoomAtual()
   if($('cfConta').dataset.h!==c){$('cfConta').innerHTML=c;$('cfConta').dataset.h=c;const l=$('cfLemb');if(l){l.value=String(N.diasLembrete());l.onchange=()=>{N.mudarLembrete(+l.value);toast(+l.value?`Vamos lembrar a cada ${l.value} dias.`:'Pronto, não vamos mais lembrar.')}}}
   $('cfApagaT').textContent=lg?'Remove todos os registros, o perfil e as metas da sua conta, em todos os aparelhos. A conta continua existindo.':'Remove todos os registros, perfil e metas deste aparelho.'}
 N.assinar(()=>{if(cur==='config')config()});
+function demoOps(){const d=ST.demo,h=C.demo.OPCOES.map(([n],i)=>`<button class="btn ${d&&d.nome===n?'pri':'ghost'}" type="button" data-demo="${i}" aria-pressed="${!!(d&&d.nome===n)}">${n}</button>`).join('')+(d?'<button class="btn danger" type="button" data-demo-sair>Sair da demonstração</button>':'');
+  if($('cfDemo').dataset.h!==h){$('cfDemo').innerHTML=h;$('cfDemo').dataset.h=h}}
+$('cfDemo').onclick=e=>{if(e.target.closest('[data-demo-sair]')){C.demo.sair();toast('Pronto, voltaram os seus registros.');return}const b=e.target.closest('[data-demo]');if(!b)return;b.disabled=true;b.textContent='Montando…';
+  setTimeout(()=>{C.demo.entrar(+b.dataset.demo);toast('Demonstração aberta. Seus registros continuam guardados.');location.hash='#painel'},30)};
+$('demoSair').onclick=()=>{C.demo.sair();toast('Pronto, voltaram os seus registros.')};
+document.addEventListener('cf:demo',()=>{anosOpc();$('rData').min=D.INICIO;$('gDe').min=$('gAte').min=D.INICIO;const f=PAGS[cur];if(f)try{f()}catch(x){console.error(x)}});
 $('cfApaga').onclick=async()=>{const n=ST.chaves().length,lg=N.logado();if(!(await ask('Apagar todos os dados?',`Isso remove ${n} ${n===1?'registro':'registros'}, seu perfil e suas metas ${lg?'da sua conta, em todos os aparelhos':'deste aparelho'}. Não pode ser desfeito.`,'Apagar tudo',true)))return;ST.apaga();toast('Todos os dados foram apagados.');config()};
 
 /* ================= calculadora ligada ao perfil ================= */
@@ -496,13 +503,13 @@ function preencheCalc(forca){const p=ST.d.perfil;if(!p.altura&&!forca)return;
   if(p.altura&&(forca||!$('h').value))$('h').value=(p.altura/100).toFixed(2).replace('.',',');
   const i=ST.idade();if(i!=null&&i>=2&&(forca||!$('age').value))$('age').value=String(i);
   const pu=ST.ultimo('peso');if(pu&&(forca||!$('w').value))$('w').value=String(pu.v).replace('.',',');
-  S.sex=p.sexo;document.querySelectorAll('#sex button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===p.sexo)));$('act').value=String(p.atividade)}
+  S.sex=p.sexo;document.querySelectorAll('#sex button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===p.sexo)));S.dias=p.diasEx;diasSet('act',p.diasEx)}
 $('regPeso').onclick=()=>{const r=S.last;if(!r)return;const k=D.hoje(),x=ST.setDia(k,{...(ST.dia(k)||{}),peso:Math.round(r.w*10)/10});
-  if(!ST.d.perfil.altura)ST.perfil({altura:r.h,...sexoCalc(r),atividade:r.act});
+  if(!ST.d.perfil.altura)ST.perfil({altura:r.h,...sexoCalc(r),diasEx:r.dias});
   toast(`Peso de ${f1(r.w)} kg registrado hoje.`,()=>ST.restaura(k,x.antes))};
 /* com conta, o sexo vem do perfil da conta: a calculadora não troca */
 const sexoCalc=r=>N.logado()&&N.estado.perfil&&N.estado.perfil.sexo?{}:{sexo:r.sex};
-$('salvaPerfil').onclick=()=>{const r=S.last;if(!r)return;ST.perfil({altura:r.h,...sexoCalc(r),atividade:r.act});toast(ST.d.perfil.nasc?'Perfil salvo.':'Perfil salvo. Informe sua data de nascimento em Metas para a idade se atualizar sozinha.')};
+$('salvaPerfil').onclick=()=>{const r=S.last;if(!r)return;ST.perfil({altura:r.h,...sexoCalc(r),diasEx:r.dias});toast(ST.d.perfil.nasc?'Perfil salvo.':'Perfil salvo. Informe sua data de nascimento em Metas para a idade se atualizar sozinha.')};
 
 /* ================= ciclo das páginas ================= */
 const PAGS={painel,registrar:()=>{const k=R.alvo||R.k;R.alvo=null;if(k!==R.k||!R.sujo)carrega(k>D.hoje()?D.hoje():k);else lista()},graficos,calendario,metas,config};

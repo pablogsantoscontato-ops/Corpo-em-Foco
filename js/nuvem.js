@@ -164,7 +164,7 @@ function aoGravarLocal(info){
 /* envia o que está pendente. Se cair a internet, tenta de novo sozinho (3 s, 10 s, 30 s…) */
 async function enviarAgora(){
   clearTimeout(tEnviar);clearTimeout(tTentar);
-  if(!estado.usuario||!contarPend())return;
+  if(!estado.usuario||!contarPend()||S.demo)return;
   if(sincronizando){await sincronizando;if(!contarPend())return}
   mudar({status:'salvando'});
   try{
@@ -184,6 +184,7 @@ function aoSair(){if(estado.usuario&&contarPend())enviarAgora()}
 /* ---------- ao entrar ---------- */
 async function entrou(usuario){
   mudar({usuario,erro:''});
+  if(S.demo)S.sairDemo(); // entrou na conta: sai da demonstração
   const dono=lerJ(K.dono,'');
   if(dono&&dono!==usuario.id){S.limparAparelho();pend={d:{},a:{}};[K.curD,K.curA,K.perfil].forEach(tirar);estado.perfil=null}
   const primeiraVez=dono!==usuario.id;
@@ -202,7 +203,7 @@ async function entrou(usuario){
 /* ---------- sincronizar ---------- */
 let sincronizando=null;
 function sincronizar(op={}){
-  if(!estado.usuario)return Promise.resolve();
+  if(!estado.usuario||S.demo)return Promise.resolve(); // na demonstração, a conta fica parada
   if(sincronizando)return sincronizando;
   sincronizando=(async()=>{
     try{
