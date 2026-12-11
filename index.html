@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; script-src-attr 'none'; style-src 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: https://lh3.googleusercontent.com https://avatars.githubusercontent.com; connect-src https://lmhdpyeazszuqswrkldw.supabase.co wss://lmhdpyeazszuqswrkldw.supabase.co https://cdn.jsdelivr.net; frame-src 'none'; object-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
@@ -42,9 +42,11 @@
       <a href="#dicas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>Dicas rápidas</a>
       <a href="#faq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.6M12 17h.01"/></svg>Perguntas frequentes</a>
       <a href="#sobre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Sobre o projeto</a>
+      <a href="#conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Minha conta</a>
       <a href="#config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</a>
     </div>
     <div class="tools">
+      <a class="ic ct-btn" id="contaB" href="#conta" aria-label="Entrar ou criar conta (opcional)" title="Entrar ou criar conta (opcional)"></a>
       <button class="ic" id="zoomB" type="button" title="Aumentar o texto" aria-label="Tamanho do texto: normal. Toque para aumentar">A+</button>
       <button class="ic" id="fx3d" aria-pressed="true" title="Ligar ou desligar as animações 3D">3D</button>
       <button class="ic" id="tg" title="Alternar tema claro ou escuro" aria-label="Alternar tema claro ou escuro">
@@ -64,7 +66,7 @@
       <h1 class="intro" style="--i:1">Descubra como está <span class="grad">seu corpo hoje.</span></h1>
       <p class="lead intro" style="--i:2">Calcule seu IMC, veja a faixa de peso saudável para a sua altura, quantas calorias você gasta por dia e quanta água beber. Ficou com dúvida? A Nina explica.</p>
       <div class="cta intro" style="--i:3"><button class="btn pri" id="go" type="button">Calcular agora</button><button class="btn ghost" type="button" data-chat>Falar com a Nina</button></div>
-      <ul class="badges intro" style="--i:4"><li>100% no seu navegador</li><li>Sem cadastro</li><li>Resultado na hora</li></ul>
+      <ul class="badges intro" style="--i:4"><li>Conta opcional e grátis</li><li>Salvo em qualquer aparelho</li><li>Resultado na hora</li></ul>
     </div>
     <div class="scene" id="scene" aria-hidden="true">
       <div class="g3d">
@@ -215,26 +217,26 @@
   </div>
 </section>
 
+<!-- =================== CONTA =================== -->
+<section class="page" id="p-conta" data-title="Minha conta · Corpo em Foco">
+  <div class="phead"><div><p class="eyebrow"><i></i>Conta</p><h1 id="ctT">Minha conta</h1><p class="sub" id="ctSub"></p></div></div>
+  <div id="ctBody"></div>
+</section>
+
 <!-- =================== CONFIGURAÇÕES =================== -->
 <section class="page" id="p-config" data-title="Configurações · Corpo em Foco">
-  <div class="phead"><div><p class="eyebrow"><i></i>Configurações</p><h1><span class="grad">Configurações</span></h1><p class="sub">Aparência, cópia de segurança, planilhas e seus dados.</p></div></div>
+  <div class="phead"><div><p class="eyebrow"><i></i>Configurações</p><h1><span class="grad">Configurações</span></h1><p class="sub">Aparência, conta, planilhas e seus dados.</p></div></div>
   <div class="cfg-grid">
     <div class="card"><h2>Aparência</h2>
       <div class="f"><span class="lab" id="tmL">Tema</span><div class="seg3" id="cfTema" role="group" aria-labelledby="tmL"><button type="button" data-v="dark">Escuro</button><button type="button" data-v="light">Claro</button><button type="button" data-v="system">Do sistema</button></div></div>
       <div class="f"><span class="lab" id="zmL">Tamanho do texto</span><div class="seg3" id="cfZoom" role="group" aria-labelledby="zmL"><button type="button" data-v="0">Normal</button><button type="button" data-v="1">Grande</button><button type="button" data-v="2">Muito grande</button></div><small class="op">Também dá para trocar no botão A+ no topo da página.</small></div>
       <label class="sw"><input type="checkbox" id="cf3d"><span class="sw-t"></span><span><b>Animações 3D</b><small>Desligue em aparelhos mais simples ou se preferir menos movimento.</small></span></label>
     </div>
-    <div class="card"><h2>Seus dados</h2><div id="cfInfo" class="cf-info"></div>
-      <div class="cf-btns"><button class="btn pri" id="cfJson" type="button">Baixar cópia de segurança (.json)</button><button class="btn ghost" id="cfCsv" type="button">Baixar planilha (.csv)</button><button class="btn ghost" id="cfCsvT" type="button">Planilha de treinos (.csv)</button></div>
-      <p class="sub sm-t">A cópia (.json) guarda tudo: dias, perfil e metas. As planilhas abrem no Excel e no Google Planilhas; a de treinos tem uma linha por exercício, com séries, repetições e carga.</p>
+    <div class="card"><h2>Seus dados</h2><div id="cfInfo" class="cf-info"></div><div id="cfConta"></div>
+      <div class="cf-btns"><button class="btn ghost" id="cfCsv" type="button">Baixar planilha (.csv)</button><button class="btn ghost" id="cfCsvT" type="button">Planilha de treinos (.csv)</button></div>
+      <p class="sub sm-t">As planilhas abrem no Excel e no Google Planilhas; a de treinos tem uma linha por exercício, com séries, repetições e carga.</p>
     </div>
-    <div class="card wide2"><h2>Restaurar ou importar</h2>
-      <p class="sub">Use uma cópia (.json) deste site ou uma planilha (.csv) com as colunas <code>data</code>, <code>peso_kg</code>, <code>agua_ml</code>, <code>exercicio_min</code>…, ou uma planilha de treinos com <code>exercicio</code>, <code>series</code>, <code>repeticoes</code> e <code>carga_kg</code>. Você vê uma prévia antes de importar.</p>
-      <label class="drop" id="cfDrop"><input type="file" id="cfFile" accept=".json,.csv,.txt,.tsv,application/json,text/csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><b>Escolher arquivo</b><span>ou arraste aqui</span></label>
-      <div id="cfPrev"></div>
-      <div class="cf-btns"><button class="mini" id="cfModelo" type="button">Baixar modelo de planilha</button><button class="mini" id="cfModeloT" type="button">Modelo da planilha de treinos</button></div>
-    </div>
-    <div class="card wide2 danger-zone"><h2>Apagar dados</h2><p class="sub">Remove todos os registros, perfil e metas deste navegador. Baixe uma cópia antes, se quiser guardar.</p><button class="btn danger" id="cfApaga" type="button">Apagar todos os meus dados</button></div>
+    <div class="card wide2 danger-zone"><h2>Apagar dados</h2><p class="sub" id="cfApagaT">Remove todos os registros, perfil e metas deste aparelho.</p><button class="btn danger" id="cfApaga" type="button">Apagar todos os meus dados</button></div>
   </div>
 </section>
 
@@ -270,8 +272,8 @@
     <p class="lead rv" style="--i:2">Um jeito simples e acolhedor de entender alguns números do seu corpo, sem julgamento e sem substituir quem cuida da sua saúde.</p>
   </div>
   <div class="about">
-    <div class="card tilt rv wide" data-tilt="4"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 4 12 3-8 1.5 2H22"/></svg></div><h2>O que o site faz</h2><p class="sub">Com sexo, idade, altura, peso, nível de atividade e refeições por dia, o site calcula seu IMC, a faixa de peso saudável para a sua altura, o metabolismo basal, o gasto diário de calorias, a água recomendada e as calorias por refeição.</p><p class="sub">Você também pode registrar seu dia a dia (peso, água, treinos da academia com horário, grupos musculares, séries e cargas, refeições, cintura e disposição), acompanhar metas, ver gráficos de 7 dias a muitos anos, navegar por um calendário de até 30 anos e importar ou exportar seus dados. Tem ainda dicas, perguntas frequentes e a Nina, uma assistente que explica seu resultado, tira dúvidas e registra pelo chat.</p></div>
-    <div class="card tilt rv" data-tilt="5" style="--i:1"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><h2>Privacidade</h2><p class="sub">Tudo é calculado e guardado só no seu navegador. Nada é enviado para servidores, e uma política de segurança bloqueia scripts de fora e envio de dados. Para levar seus registros a outro aparelho, use a cópia de segurança.</p></div>
+    <div class="card tilt rv wide" data-tilt="4"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 4 12 3-8 1.5 2H22"/></svg></div><h2>O que o site faz</h2><p class="sub">Com sexo, idade, altura, peso, nível de atividade e refeições por dia, o site calcula seu IMC, a faixa de peso saudável para a sua altura, o metabolismo basal, o gasto diário de calorias, a água recomendada e as calorias por refeição.</p><p class="sub">Você também pode registrar seu dia a dia (peso, água, treinos da academia com horário, grupos musculares, séries e cargas, refeições, cintura e disposição), acompanhar metas, ver gráficos de 7 dias a muitos anos, navegar por um calendário de até 30 anos e baixar planilhas. Com a conta (opcional e grátis), tudo fica salvo e aparece em qualquer aparelho. Tem ainda dicas, perguntas frequentes e a Nina, uma assistente que explica seu resultado, tira dúvidas e registra pelo chat.</p></div>
+    <div class="card tilt rv" data-tilt="5" style="--i:1"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><h2>Privacidade</h2><p class="sub">Os cálculos são feitos no seu aparelho. A conta é opcional: com ela, seus registros ficam salvos num banco de dados protegido, em que cada pessoa só vê e muda os próprios dados, e aparecem em qualquer aparelho em que você entrar. Sem conta, tudo fica só neste aparelho. Uma política de segurança bloqueia scripts e conexões que não sejam do site e da conta.</p></div>
     <div class="card tilt rv" data-tilt="5" style="--i:2"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 12h8M8 16h5"/></svg></div><h2>Como calculamos</h2><ul class="fml"><li><b>IMC</b>: <code>peso ÷ altura²</code></li><li><b>Metabolismo basal</b>: fórmula de Mifflin-St Jeor</li><li><b>Gasto diário</b>: <code>basal × atividade</code></li><li><b>Água</b>: <code>35 ml × peso</code></li></ul></div>
     <div class="card tilt rv" data-tilt="5" style="--i:3"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6.4 5.3 5.3 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg></div><h2>Com responsabilidade</h2><p class="sub">Os números são referências gerais. Eles não medem saúde sozinhos e não substituem a avaliação de um médico ou nutricionista.</p></div>
     <div class="card tilt rv" data-tilt="5" style="--i:4"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="13" height="10" rx="1.5"/><rect x="15" y="8" width="6.5" height="12" rx="1.5"/><path d="M6 19h6"/></svg></div><h2>Em qualquer tela</h2><p class="sub">Celular, tablet ou computador. O botão 3D liga o modo leve para aparelhos mais simples.</p></div>
@@ -299,13 +301,13 @@
     <div class="foot-grid">
       <div class="foot-brand">
         <a class="logo" href="#inicio"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 4 12 3-8 1.5 2H22"/></svg></span><span>Corpo em <b>Foco</b></span></a>
-        <p>IMC, peso saudável, registro diário, metas, gráficos e calendário, tudo guardado só no seu navegador. Sem julgamento, só informação.</p>
+        <p>IMC, peso saudável, registro diário, metas, gráficos e calendário, salvos na sua conta e em qualquer aparelho. Sem julgamento, só informação.</p>
       </div>
-      <div class="foot-col"><h3>Navegação</h3><nav aria-label="Rodapé"><a href="#inicio">Calculadora</a><a href="#painel">Painel</a><a href="#registrar">Registrar</a><a href="#graficos">Gráficos</a><a href="#calendario">Calendário</a><a href="#metas">Metas</a><a href="#config">Configurações</a><a href="#faq">Perguntas frequentes</a><a href="#sobre">Sobre</a></nav></div>
+      <div class="foot-col"><h3>Navegação</h3><nav aria-label="Rodapé"><a href="#inicio">Calculadora</a><a href="#painel">Painel</a><a href="#registrar">Registrar</a><a href="#graficos">Gráficos</a><a href="#calendario">Calendário</a><a href="#metas">Metas</a><a href="#conta">Minha conta</a><a href="#config">Configurações</a><a href="#faq">Perguntas frequentes</a><a href="#sobre">Sobre</a></nav></div>
       <div class="foot-col"><h3>Projeto</h3><p>Feito com carinho por <b>Pablo Santos</b>, com a ajuda do <b>Claude</b> (Anthropic) e de outras IAs.</p></div>
     </div>
     <p class="disc">O IMC é uma referência geral e não considera massa muscular, idade ou a saúde de cada pessoa. Este site é informativo e não substitui avaliação médica ou nutricional.</p>
-    <div class="foot-bottom"><span>© <span id="yr">2026</span> Corpo em Foco. Todos os direitos reservados.</span><span>Nenhum dado pessoal sai do seu aparelho.</span></div>
+    <div class="foot-bottom"><span>© <span id="yr">2026</span> Corpo em Foco. Todos os direitos reservados.</span><span>Seus dados são só seus: ninguém mais vê.</span></div>
   </div>
 </footer>
 
@@ -375,8 +377,10 @@
 <script src="js/fx.js"></script>
 <script src="js/treino.js"></script>
 <script src="js/dados.js"></script>
+<script src="js/nuvem.js"></script>
 <script src="js/graficos.js"></script>
 <script src="js/app.js"></script>
 <script src="js/painel.js"></script>
+<script src="js/conta.js"></script>
 </body>
 </html>

@@ -12,12 +12,20 @@ Calcule seu **IMC**, veja a **faixa de peso saudável** para a sua altura, seu *
 - Botões para registrar o peso do dia e salvar no perfil.
 - Cuidados para menores de 18 anos, idosos e IMC muito baixo.
 
-**Acompanhamento** (tudo fica guardado só no seu navegador)
+**Conta (opcional e grátis)**
+- Entrar com e-mail e senha (ou com o Google, quando ligado no Supabase), criar conta, **esqueci minha senha** com tela própria, trocar senha, sair e excluir conta.
+- No cadastro: nome, sexo biológico e data de nascimento. Sexo e nascimento só mudam **uma vez a cada 24 horas** (o banco recusa antes disso); nome, altura e atividade mudam quando quiser.
+- **Salvamento automático**: cada mudança vai para a conta em menos de meio segundo. Sem internet, fica guardada no aparelho e é enviada sozinha quando a conexão volta (tenta de novo em 3 s, 10 s, 30 s…).
+- Em qualquer aparelho: o que muda num aparece no outro ao voltar para a aba (ou a cada 3 minutos), sem a tela piscar quando nada mudou.
+- O que já foi registrado sem conta vai junto ao entrar; se a conta já tiver o mesmo dia, vale o da conta.
+- Para quem não entrou: convite para criar conta a cada 3, 7, 15 ou 30 dias (ou nunca), em Configurações.
+
+**Acompanhamento**
 - **Painel**:
   - peso atual com variação e IMC
   - água de hoje e exercício da semana, com botões rápidos (+250 ml, +30 min…)
   - semana, sequência de dias e gráficos de 90 dias, 14 dias e 8 semanas
-  - lembrete para baixar a cópia de segurança
+  - convite para criar conta (para quem ainda não entrou)
 - **Registrar**:
   - peso, cintura, água, treinos, refeições, disposição (1 a 5) e observação, em qualquer dia
   - prévia do IMC do dia
@@ -48,9 +56,8 @@ Calcule seu **IMC**, veja a **faixa de peso saudável** para a sua altura, seu *
   - progresso com tendência das últimas semanas
 - **Configurações**:
   - tema escuro, claro ou do sistema, liga/desliga do 3D e **tamanho do texto** (normal, grande, muito grande)
-  - cópia de segurança (.json), planilha geral (.csv) e planilha de treinos (.csv, uma linha por exercício) para Excel e Google Planilhas
-  - importar arrastando o arquivo, com prévia, validação linha a linha e escolha entre juntar ou substituir
-  - modelos das duas planilhas e apagar tudo
+  - planilha geral (.csv) e planilha de treinos (.csv, uma linha por exercício) para Excel e Google Planilhas
+  - apagar tudo (com conta, apaga também na conta e em todos os aparelhos)
 
 **Outros**
 - **Dicas** em cartões 3D com filtros, **FAQ** com busca, página **Sobre**.
@@ -67,12 +74,12 @@ Calcule seu **IMC**, veja a **faixa de peso saudável** para a sua altura, seu *
 
 ## Feito para durar
 
-- HTML, CSS e JavaScript puro, sem bibliotecas, sem etapa de build e sem serviços externos (só as fontes do Google, que têm fonte reserva do sistema).
-- Os dados têm número de versão e uma função de migração, então cópias antigas continuam abrindo em versões futuras.
-- Cada valor é validado ao ler e ao importar. Se o armazenamento estiver corrompido, o site guarda uma cópia do conteúdo estragado antes de recomeçar.
+- HTML, CSS e JavaScript puro, sem etapa de build. A única biblioteca é a do Supabase, baixada só quando a pessoa usa a conta.
+- Os dados têm número de versão e uma função de migração, então registros antigos continuam abrindo em versões futuras.
+- Cada valor é validado ao ler, ao salvar e ao chegar da conta (e o banco confere de novo). Se o armazenamento estiver corrompido, o site guarda uma cópia do conteúdo estragado antes de recomeçar.
 - As datas são tratadas no horário local, ao meio-dia, para que horário de verão e anos bissextos não causem erros.
-- Registros começam em 01/01/2026 (o site foi criado em dezembro de 2026); datas anteriores são recusadas no formulário e ignoradas, com aviso, ao importar.
-- No navegador os dados ficam num formato compacto (nomes de exercícios guardados uma vez só); a cópia .json continua legível.
+- Registros começam em 01/01/2026 (o site foi criado em dezembro de 2026); datas anteriores são recusadas no formulário e pelo banco.
+- No aparelho os dados ficam num formato compacto (nomes de exercícios guardados uma vez só); na conta, cada dia é uma linha legível.
 - Testado com 31 anos de registros diários (2026 a 2056, 11.303 dias, com treino, exercícios, descrição e observação quase todo dia): ocupa cerca de 2,1 MB, salvar leva cerca de 50 ms, os gráficos de "Tudo" abrem em cerca de 80 ms e a busca por data em cerca de 25 ms, no computador e no celular.
 - Registros antigos (versão 1, só minutos e tipo de exercício) viram treinos simples automaticamente.
 
@@ -94,17 +101,29 @@ Calcule seu **IMC**, veja a **faixa de peso saudável** para a sua altura, seu *
 
 ## Privacidade
 
-Tudo é calculado e guardado no navegador (localStorage). Nenhum dado é enviado, e uma política de segurança (CSP) bloqueia scripts externos e conexões. Para levar seus registros a outro aparelho, use a cópia de segurança em Configurações.
+Os cálculos são feitos no aparelho. Sem conta, os registros ficam só no navegador. Com conta, ficam no Supabase (projeto "Corpo em Foco"), com regras no banco (RLS) em que cada pessoa só lê e muda as próprias linhas; a chave no site é a pública. A política de segurança (CSP) só libera o próprio site, o Supabase e a biblioteca dele.
+
+### Banco de dados
+
+| Tabela | O que guarda |
+| --- | --- |
+| `dias` | um dia por linha (peso, água, treinos, refeições…), com `apagado` para os outros aparelhos também apagarem |
+| `ajustes` | `perfil` (nome, altura, atividade) e `metas` |
+| `perfis` | sexo e data de nascimento, criados no cadastro; gatilho permite 1 mudança a cada 24 horas |
+
+A hora de cada mudança é a do servidor; "Excluir minha conta" apaga a conta e tudo junto.
 
 ## Estrutura
 
 ```
-index.html        páginas: calculadora, painel, registrar, gráficos, calendário, metas, configurações, dicas, FAQ e sobre
+index.html        páginas: calculadora, painel, registrar, gráficos, calendário, metas, conta, configurações, dicas, FAQ e sobre
 css/style.css     visual, temas e layout responsivo
 js/tema.js        aplica o tema antes de a página aparecer
 js/fx.js          hélice 3D, inclinação dos cartões, revelação ao rolar
 js/treino.js      grupos musculares, exercícios, validação dos treinos, recordes e sugestões
-js/dados.js       datas, armazenamento com versão e migração, importar e exportar
+js/dados.js       datas, armazenamento com versão e migração, planilhas
+js/nuvem.js       conta e sincronização com o Supabase (envio automático, fila sem internet)
+js/conta.js       página Minha conta e botão da conta no topo
 js/graficos.js    gráficos em SVG (linha e barras) e agrupamento por período
 js/app.js         calculadora, dicas, FAQ, chat da Nina e navegação
 js/painel.js      painel, registrar, gráficos, calendário, metas e configurações

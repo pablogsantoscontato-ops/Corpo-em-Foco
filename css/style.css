@@ -767,3 +767,60 @@ html.z1 :is(main,footer,.modal,.toast,.fab),html.z2 :is(main,footer,.modal,.toas
   .stats.c4,.stats.c3,.tips{grid-template-columns:1fr}
   .form{grid-template-columns:1fr}
 }
+
+/* ================= conta ================= */
+.ct-btn{position:relative;text-decoration:none;gap:6px;grid-auto-flow:column}
+.ct-btn svg{width:18px;height:18px}
+.ct-btn.on{color:var(--tx);border-color:var(--bd2)}
+.ct-entrar{font:700 12.5px/1 var(--hd)}
+.ct-mini-av{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--btn);color:var(--on);font:700 12.5px/1 var(--hd)}
+.ct-ponto{position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#34c88a;border:2px solid var(--bg)}
+.ct-btn[data-st=salvando] .ct-ponto,.ct-btn[data-st=conectando] .ct-ponto{background:#f2b84b}
+.ct-btn[data-st=offline] .ct-ponto,.ct-btn[data-st=erro] .ct-ponto{background:#e5534b}
+.ct-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:20px;align-items:start}
+.ct-grid>*{min-width:0}
+.ct-card{display:flex;flex-direction:column;gap:14px}
+.ct-card h2{margin:0}
+.ct-form{display:flex;flex-direction:column;gap:14px}
+.ct-form .full{grid-column:auto}
+.ct-abas{margin-bottom:2px}
+.ct-big{width:100%;height:auto;min-height:48px;white-space:normal;text-align:center;line-height:1.25;padding:10px 18px}
+.ct-senha{display:flex;gap:8px}.ct-senha .txt{flex:1;min-width:0}.ct-senha .btn{height:48px;flex:none}
+.ct-link{align-self:center;color:var(--a1);font-weight:600;font-size:14.5px}
+.ct-erro{margin:0;padding:10px 14px;border-radius:11px;background:rgba(229,83,75,.12);border:1px solid rgba(229,83,75,.35);color:#f08a80;font-weight:600;font-size:14px}
+[data-theme=light] .ct-erro{color:#b8362c}
+.ct-prov{gap:10px}
+.ct-ou{display:flex;align-items:center;gap:10px;margin:4px 0 0;color:var(--mu);font-size:13px}
+.ct-ou::before,.ct-ou::after{content:'';flex:1;height:1px;background:var(--bd)}
+.ct-aviso{display:flex;gap:12px;align-items:flex-start;margin:0;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,#34c88a 12%,var(--card));border:1px solid color-mix(in srgb,#34c88a 35%,transparent);font-size:14.5px}
+.ct-aviso svg{flex:none;width:22px;height:22px;color:#34c88a;margin-top:1px}
+.ct-aviso p{margin:6px 0 0;color:var(--mu)}
+.ct-aviso.alerta{background:color-mix(in srgb,#f2b84b 12%,var(--card));border-color:color-mix(in srgb,#f2b84b 40%,transparent)}
+.ct-aviso.alerta svg{color:#f2b84b}
+.ct-mini{font-size:13.5px;margin:0}
+.ct-col{display:flex;flex-direction:column;gap:10px}
+.ct-passos{list-style:decimal;padding-left:20px}
+.ct-perfil{display:flex;align-items:center;gap:14px;min-width:0}
+.ct-perfil>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ct-perfil b{font:700 18px/1.25 var(--hd);overflow-wrap:anywhere}
+.ct-perfil small{color:var(--mu);font-size:13.5px;overflow-wrap:anywhere}
+.ct-av{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--btn);color:var(--on);font:700 22px/1 var(--hd)}
+.ct-av img{width:100%;height:100%;object-fit:cover}.ct-av svg{width:26px;height:26px}
+.ct-status{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--bd);font-size:14px}
+.ct-status svg{flex:none;width:19px;height:19px;margin-top:1px}
+.ct-status.st-ok svg{color:#34c88a}.ct-status.st-salvando svg{color:#f2b84b}.ct-status.st-offline svg,.ct-status.st-erro svg{color:#e5534b}
+.ct-status .cf-info{margin:0}
+.ct-dados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.ct-dados div{padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--bd);min-width:0}
+.ct-dados dt{font-size:12.5px;color:var(--mu)}.ct-dados dd{margin:2px 0 0;font:700 15px/1.3 var(--hd);overflow-wrap:anywhere}
+.ct-trava svg{color:#f2b84b}
+.ct-completar{margin-bottom:18px}
+.seg button:disabled,.dt:disabled{opacity:.55;cursor:not-allowed}
+.cf-ct{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--bd);font-size:14px}
+.cf-ct span{flex:1 1 200px;min-width:0}
+#cfConta .f{margin-bottom:16px}
+@media (max-width:860px){.ct-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:400px){.ct-dados{grid-template-columns:minmax(0,1fr)}.ct-btn .ct-entrar{display:none}}
+@media (max-width:400px){.tools{gap:4px}.tools .ic{min-width:34px;height:34px;padding:0 6px}.tools .ic svg{width:17px;height:17px}.ct-mini-av{width:22px;height:22px}}
+@media (max-width:350px){.top .logo{font-size:15px;gap:7px}.top .logo .mark{width:30px;height:30px}}
+.ct-card .btn svg{width:18px;height:18px;flex:none}

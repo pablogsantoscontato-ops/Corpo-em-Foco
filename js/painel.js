@@ -1,9 +1,9 @@
 /* Corpo em Foco · painel, registro, gráficos, calendário, metas e configurações
-   Usa CF.D (datas), CF.S (dados), CF.IO (arquivos) e CF.G (gráficos).
+   Usa CF.D (datas), CF.S (dados), CF.IO (planilhas), CF.G (gráficos) e CF.N (conta).
    Cada página se redesenha quando aberta e quando os dados mudam. */
 'use strict';
 (function(){
-const C=window.CF,D=C.D,ST=C.S,G=C.G,IO=C.IO;
+const C=window.CF,D=C.D,ST=C.S,G=C.G,IO=C.IO,N=C.N;
 const f1=v=>fm(v,1),f0=v=>fm(v,0);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const ICO={
@@ -166,7 +166,8 @@ function painel(){const h=D.hoje(),p=ST.d.perfil,ks=ST.chaves();
   const hj=ST.dia(h)||{},pu=ST.ultimo('peso'),meta=ST.metaAgua(),msE=ST.d.metas.exSemana;
   const semI=D.semIni(h),lS=ST.entre(semI,h),exS=lS.reduce((a,r)=>a+(r.ex||0),0),nTr=lS.reduce((a,r)=>a+(r.tr?r.tr.length:0),0),msT=ST.d.metas.trSemana;
   let html='';
-  if(!semBanner&&ks.length>=10&&Date.now()-ST.d.cfg.ultBackup>30*864e5)html+=`<div class="banner"><span>Faz um tempo que você não baixa uma cópia de segurança. Ela protege seus registros se o navegador for limpo.</span><span class="cf-btns"><button class="btn pri sm" type="button" data-bk>Baixar cópia</button><button class="btn ghost sm" type="button" data-bk0>Depois</button></span></div>`;
+  /* convite para entrar na conta (visitante), no intervalo escolhido em Configurações */
+  if(!semBanner&&ks.length&&N.deveLembrarConta())html+=`<div class="banner"><span>Seus ${f0(ks.length)} ${ks.length===1?'dia registrado está':'dias registrados estão'} só neste aparelho. Crie uma conta grátis para não perder nada e ver em qualquer aparelho.</span><span class="cf-btns"><a class="btn pri sm" href="#conta?modo=criar" data-bk>Criar conta</a><button class="btn ghost sm" type="button" data-bk0>Depois</button></span></div>`;
   /* cartões principais */
   let pesoK='<p class="k-v">–</p><p class="k-s">Registre seu peso</p>',imcK='<p class="k-v">–</p><p class="k-s">'+(p.altura?'Registre seu peso':'Informe sua altura em <a href="#metas">Metas</a>')+'</p>';
   if(pu){const ant=ST.ultimo('peso',D.add(pu.k,-30)),dif=ant&&ant.k!==pu.k?pu.v-ant.v:null,mp=ST.d.metas.peso;
@@ -211,7 +212,7 @@ function academia(h){const ul=[...T_ult()],s=T.sugestao(h);
     <div class="tr-mus"><p class="k-s">Descanso de cada grupo</p><div>${T.GRUPOS.map(g=>`<span class="${cl(ds[g.k])}"><b>${g.n}</b><small>${tx(ds[g.k])}</small></span>`).join('')}</div>
     <p class="tr-leg"><i class="r3"></i>descansando <i class="r2"></i>pronto <i class="r1"></i>faz tempo</p></div></div></div>`}
 function* T_ult(){const ks=ST.chaves();for(let i=ks.length-1;i>=0;i--){const tr=ST.dia(ks[i]).tr;if(tr){yield{k:ks[i],t:tr[tr.length-1],j:tr.length-1};return}}}
-function boasVindas(){return`<div class="card welcome"><div><p class="eyebrow"><i></i>Boas-vindas</p><h2>Seu espaço para acompanhar o corpo com <span class="grad">calma</span>.</h2><p class="sub">Registre peso, água, treinos da academia e como você se sentiu. O site mostra gráficos, calendário e metas, e tudo fica guardado só neste navegador.</p><ul class="badges" style="margin-top:18px"><li>Treinos com horário e cargas</li><li>Edite ou apague qualquer dia</li><li>Gráficos de 7 dias a 30 anos</li><li>Cópia de segurança e planilha</li></ul></div>
+function boasVindas(){return`<div class="card welcome"><div><p class="eyebrow"><i></i>Boas-vindas</p><h2>Seu espaço para acompanhar o corpo com <span class="grad">calma</span>.</h2><p class="sub">Registre peso, água, treinos da academia e como você se sentiu. O site mostra gráficos, calendário e metas, e, com a conta (opcional), tudo fica salvo e aparece em qualquer aparelho.</p><ul class="badges" style="margin-top:18px"><li>Treinos com horário e cargas</li><li>Edite ou apague qualquer dia</li><li>Gráficos de 7 dias a 30 anos</li><li>Salvo na conta, a cada mudança</li></ul></div>
   <div class="form" style="margin:0"><div class="f full"><label for="bvNome">Como podemos te chamar? <small class="op">(opcional)</small></label><input id="bvNome" class="txt" maxlength="30" autocomplete="off" placeholder="Seu nome ou apelido"></div>
   <div class="f full"><span class="lab" id="bvSexL">Sexo biológico</span><div class="seg" id="bvSex" role="group" aria-labelledby="bvSexL"><button type="button" data-v="f" aria-pressed="true">Feminino</button><button type="button" data-v="m" aria-pressed="false">Masculino</button></div></div>
   <div class="f"><label for="bvNasc">Nascimento</label><input type="date" id="bvNasc" class="dt"></div>
@@ -234,8 +235,8 @@ function tagsDia(d,cards,k){const t=[];if(d.peso!=null)t.push(`Peso <b>${f1(d.pe
   return(t.length?`<div class="tags">${t.map(x=>`<span>${x}</span>`).join('')}</div>`:'')+(d.nota?`<p class="hl-n">${esc(d.nota)}</p>`:'')+(!cards&&d.tr?d.tr.filter(x=>x.obs).map(x=>`<p class="hl-n"><b>${esc(T.titulo(x))}:</b> ${esc(x.obs)}</p>`).join(''):'')+(cards?trCards(d,k):'')}
 $('pnBody').addEventListener('click',e=>{const q=e.target.closest('.qadd[data-q] button');
   if(q){const k=D.hoje(),campo=q.parentNode.dataset.q,n=+q.dataset.n,r=ST.somaDia(k,campo,n);toast(campo==='agua'?(n>0?`+${n} ml de água`:`${n} ml de água`):`+${n} min de exercício`,()=>ST.restaura(k,r.antes));return}
-  if(e.target.closest('[data-bk]')){baixaJson();semBanner=true;painel();return}
-  if(e.target.closest('[data-bk0]')){semBanner=true;painel();return}
+  if(e.target.closest('[data-bk]')){semBanner=true;return}
+  if(e.target.closest('[data-bk0]')){semBanner=true;N.adiarLembreteConta();painel();return}
   const ed=e.target.closest('[data-ed]');if(ed){e.preventDefault();editar(ed.dataset.ed)}});
 
 /* ================= REGISTRAR ================= */
@@ -438,7 +439,14 @@ $('mNasc').max=D.hoje();$('mNasc').min='1900-01-01';$('mPData').min=D.hoje();
 ['mAlt','mPeso'].forEach(id=>$(id).addEventListener('input',prevM));
 function prevM(){const a=lerN($('mAlt').value),p=lerN($('mPeso').value);if(!(a>=.5&&a<=2.5&&p>=20&&p<=350)){$('mPrev').innerHTML='';return}
   const b=p/(a*a),c=cls(b);$('mPrev').innerHTML=`IMC no peso desejado: <b>${f1(b)}</b> (<span style="color:${c[2]};font-weight:700">${c[1].toLowerCase()}</span>).`+(b<18.5?' Esse peso fica abaixo da faixa de referência. Converse com um médico ou nutricionista antes de buscá-lo.':'')}
-function metas(){const p=ST.d.perfil,m=ST.d.metas;
+/* com conta, sexo e nascimento vêm do perfil da conta (mudam em Minha conta, 1 vez por dia) */
+const M={sujo:false};
+$('p-metas').addEventListener('input',()=>{M.sujo=true});$('p-metas').addEventListener('click',e=>{if(e.target.closest('.seg button,.form button'))M.sujo=true});
+function travaPerfil(){const lg=N.logado();$('mSex').querySelectorAll('button').forEach(b=>b.disabled=lg);$('mNasc').disabled=lg;
+  let n=$('mContaP');if(lg&&!n){n=document.createElement('p');n.id='mContaP';n.className='sub ct-mini full';n.innerHTML='Sexo e nascimento são do perfil da sua conta: mude em <a href="#conta?completar=1">Minha conta</a> (uma vez por dia).';$('mNasc').closest('.f').after(n)}
+  if(n)n.hidden=!lg}
+N.assinar(()=>{if(cur==='metas')travaPerfil()});
+function metas(){const p=ST.d.perfil,m=ST.d.metas;M.sujo=false;travaPerfil();
   $('mNome').value=p.nome;segSet($('mSex'),p.sexo);$('mNasc').value=p.nasc;$('mAlt').value=p.altura?(p.altura/100).toFixed(2).replace('.',','):'';$('mAtv').value=String(p.atividade);
   $('mPeso').value=fmtIn(m.peso,1);$('mPData').value=m.pesoData;$('mAgua').value=fmtIn(m.agua,0);$('mAgua').placeholder='auto: '+f0(ST.metaAgua());$('mEx').value=String(m.exSemana);$('mTr').value=fmtIn(m.trSemana,0);$('mRef').value=fmtIn(m.refeicoes,0);
   ['mAlt','mPeso','mAgua','mEx','mTr','mRef'].forEach(id=>err(id));prevM();progMetas()}
@@ -461,43 +469,27 @@ $('mSalva').onclick=()=>{const a=campo('mAlt',.5,2.5,'Use uma altura entre 0,50 
   const n=$('mNasc').value,pd=$('mPData').value;
   ST.perfil({nome:$('mNome').value,sexo:segVal($('mSex')),nasc:D.ok(n)&&n<=D.hoje()?n:'',altura:a.v?Math.round(a.v*1000)/10:null,atividade:+$('mAtv').value});
   ST.metas({peso:p.v,pesoData:D.ok(pd)&&pd>D.hoje()?pd:'',agua:ag.v,exSemana:ex.v==null?150:ex.v,refeicoes:rf.v,trSemana:tr.v});
-  toast('Perfil e metas salvos.');metas();preencheCalc(true)};
+  toast(N.logado()?'Perfil e metas salvos na sua conta.':'Perfil e metas salvos.');metas();preencheCalc(true)};
 
 /* ================= CONFIGURAÇÕES ================= */
-function baixaJson(){IO.baixa(`corpo-em-foco-copia-${D.hoje()}.json`,IO.json(),'application/json');ST.cfg({ultBackup:Date.now()});toast('Cópia de segurança baixada.');if(cur==='config')config()}
-$('cfJson').onclick=baixaJson;
 $('cfCsv').onclick=()=>{if(!ST.chaves().length){toast('Ainda não há registros para a planilha.');return}IO.baixa(`corpo-em-foco-planilha-${D.hoje()}.csv`,IO.csv(),'text/csv');toast('Planilha baixada.')};
 $('cfCsvT').onclick=()=>{if(!ST.chaves().some(k=>ST.dia(k).tr)){toast('Ainda não há treinos para a planilha.');return}IO.baixa(`corpo-em-foco-treinos-${D.hoje()}.csv`,IO.csvTreinos(),'text/csv');toast('Planilha de treinos baixada.')};
-$('cfModeloT').onclick=()=>IO.baixa('corpo-em-foco-modelo-treinos.csv',IO.modeloTreinos(),'text/csv');
-$('cfModelo').onclick=()=>IO.baixa('corpo-em-foco-modelo.csv',IO.modelo(),'text/csv');
 $('cfTema').onclick=e=>{const b=e.target.closest('button');if(!b)return;setTema(b.dataset.v);segSet($('cfTema'),b.dataset.v)};
 $('cfZoom').onclick=e=>{const b=e.target.closest('button');if(b)setZoom(+b.dataset.v)};
 document.addEventListener('cf:zoom',()=>segSet($('cfZoom'),zoomAtual()));
 $('cf3d').onchange=()=>set3d($('cf3d').checked);
 document.addEventListener('cf:3d',()=>{$('cf3d').checked=FX.on});
 document.addEventListener('cf:tema',()=>segSet($('cfTema'),temaAtual()));
-function config(){segSet($('cfTema'),temaAtual());segSet($('cfZoom'),zoomAtual());$('cf3d').checked=FX.on;const ks=ST.chaves(),ub=ST.d.cfg.ultBackup;
-  $('cfInfo').innerHTML=`<div><b>${ks.length}</b><span>dias registrados</span></div><div><b>${ks.length?D.curta(ks[0]):'–'}</b><span>primeiro registro</span></div><div><b>${ub?D.curta(D.iso(new Date(ub))):'nunca'}</b><span>última cópia baixada</span></div><div><b>${fm(ST.tamanho()/1024,1)} KB</b><span>espaço usado</span></div>`+(ST.disponivel?'':'<div style="grid-column:1/-1"><b class="err-b">Atenção</b><span>Este navegador não está deixando salvar (modo privado?). Baixe uma cópia para não perder nada.</span></div>')}
-const drop=$('cfDrop');let AN=null;
-['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
-['dragleave','drop'].forEach(t=>drop.addEventListener(t,()=>drop.classList.remove('over')));
-drop.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)leArq(f)});
-$('cfFile').onchange=()=>{const f=$('cfFile').files[0];if(f)leArq(f);$('cfFile').value=''};
-function leArq(f){if(f.size>20e6){mostraPrev({erro:'Arquivo grande demais (mais de 20 MB).'});return}const r=new FileReader();r.onload=()=>mostraPrev(IO.analisa(r.result,f.name),f.name);r.onerror=()=>mostraPrev({erro:'Não consegui ler este arquivo.'});r.readAsText(f)}
-function mostraPrev(an,nome){AN=an.erro?null:an;const P=$('cfPrev');
-  if(an.erro){P.innerHTML=`<div class="imp"><h3>Não deu para importar</h3><p class="err-b">${esc(an.erro)}</p>${an.erros&&an.erros.length?`<ul>${an.erros.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`;return}
-  const ks=Object.keys(an.dias).sort(),conf=ks.filter(k=>ST.dia(k)).length;
-  P.innerHTML=`<div class="imp"><h3>Prévia: ${esc(nome||'arquivo')}</h3>
-    <p><b>${an.validos}</b> ${an.validos===1?'dia':'dias'} de ${D.curta(ks[0])} a ${D.curta(ks[ks.length-1])}${an.tipo==='json'?' · com perfil e metas':an.tipo==='treinos'?' com treinos':''}${an.ignorados?` · <span class="err-b">${an.ignorados} ignorado(s)</span>`:''}.</p>
-    ${conf?`<p class="sub" style="margin:4px 0">${conf} desses dias já existem aqui.</p>`:''}${an.aviso?`<p class="sub">${esc(an.aviso)}</p>`:''}
-    ${an.erros.length?`<ul>${an.erros.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join('')}${an.erros.length>10?`<li>e mais ${an.erros.length-10} aviso(s)…</li>`:''}</ul>`:''}
-    ${an.tipo==='treinos'?'<p class="sub" style="margin:4px 0">Os treinos desses dias serão trocados pelos da planilha. O resto (peso, água…) continua igual.</p>':''}<div class="modo"${an.tipo==='treinos'?' hidden':''}><label><input type="radio" name="imodo" value="juntar" checked><span><b>Juntar</b><small>Mantém o que já existe e completa ou atualiza os dias importados.</small></span></label><label><input type="radio" name="imodo" value="substituir"><span><b>Substituir tudo</b><small>Apaga os registros atuais e fica só com o arquivo.</small></span></label></div>
-    <div class="go-row"><button class="btn pri" type="button" id="impOk">Importar ${an.validos} ${an.validos===1?'dia':'dias'}</button><button class="btn ghost" type="button" id="impNo">Cancelar</button></div></div>`;
-  $('impNo').onclick=()=>{AN=null;P.innerHTML=''};
-  $('impOk').onclick=async()=>{const modo=P.querySelector('[name=imodo]:checked').value;
-    if(modo==='substituir'&&ST.chaves().length&&!(await ask('Substituir tudo?',`Seus ${ST.chaves().length} registros atuais serão trocados pelos do arquivo. Isso não pode ser desfeito. Baixe uma cópia antes, se quiser guardar.`,'Substituir',true)))return;
-    const n=AN.validos;IO.aplica(AN,modo);AN=null;P.innerHTML='';toast(`${n} ${n===1?'dia importado':'dias importados'}.`);config()}}
-$('cfApaga').onclick=async()=>{const n=ST.chaves().length;if(!(await ask('Apagar todos os dados?',`Isso remove ${n} ${n===1?'registro':'registros'}, seu perfil e suas metas deste navegador. Não pode ser desfeito.`,'Apagar tudo',true)))return;ST.apaga();toast('Todos os dados foram apagados.');config()};
+function config(){segSet($('cfTema'),temaAtual());segSet($('cfZoom'),zoomAtual());$('cf3d').checked=FX.on;const ks=ST.chaves(),s=N.estado,lg=!!s.usuario;
+  const h=`<div><b>${f0(ks.length)}</b><span>dias registrados</span></div><div><b>${ks.length?D.curta(ks[0]):'–'}</b><span>primeiro registro</span></div>`+(!lg&&!ST.disponivel?'<div style="grid-column:1/-1"><b class="err-b">Atenção</b><span>Este navegador não está deixando salvar (modo privado?). Entre na sua conta para não perder nada.</span></div>':'');
+  if($('cfInfo').dataset.h!==h){$('cfInfo').innerHTML=h;$('cfInfo').dataset.h=h}
+  const c=lg?`<p class="cf-ct ok"><span>${esc(C.conta.textoStatus(s)[1])}</span><a class="btn ghost sm" href="#conta">Minha conta</a></p>`
+    :`<p class="cf-ct"><span>Sem conta, seus registros ficam só neste aparelho. Com uma conta grátis, eles ficam salvos e aparecem em qualquer aparelho.</span><a class="btn pri sm" href="#conta?modo=criar">Criar conta</a></p>
+      <div class="f"><label for="cfLemb">Lembrar de criar conta</label><select id="cfLemb">${N.DIAS_LEMBRETE.map(d=>`<option value="${d}">A cada ${d} dias</option>`).join('')}<option value="0">Não lembrar</option></select></div>`;
+  if($('cfConta').dataset.h!==c){$('cfConta').innerHTML=c;$('cfConta').dataset.h=c;const l=$('cfLemb');if(l){l.value=String(N.diasLembrete());l.onchange=()=>{N.mudarLembrete(+l.value);toast(+l.value?`Vamos lembrar a cada ${l.value} dias.`:'Pronto, não vamos mais lembrar.')}}}
+  $('cfApagaT').textContent=lg?'Remove todos os registros, o perfil e as metas da sua conta, em todos os aparelhos. A conta continua existindo.':'Remove todos os registros, perfil e metas deste aparelho.'}
+N.assinar(()=>{if(cur==='config')config()});
+$('cfApaga').onclick=async()=>{const n=ST.chaves().length,lg=N.logado();if(!(await ask('Apagar todos os dados?',`Isso remove ${n} ${n===1?'registro':'registros'}, seu perfil e suas metas ${lg?'da sua conta, em todos os aparelhos':'deste aparelho'}. Não pode ser desfeito.`,'Apagar tudo',true)))return;ST.apaga();toast('Todos os dados foram apagados.');config()};
 
 /* ================= calculadora ligada ao perfil ================= */
 function preencheCalc(forca){const p=ST.d.perfil;if(!p.altura&&!forca)return;
@@ -506,16 +498,18 @@ function preencheCalc(forca){const p=ST.d.perfil;if(!p.altura&&!forca)return;
   const pu=ST.ultimo('peso');if(pu&&(forca||!$('w').value))$('w').value=String(pu.v).replace('.',',');
   S.sex=p.sexo;document.querySelectorAll('#sex button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===p.sexo)));$('act').value=String(p.atividade)}
 $('regPeso').onclick=()=>{const r=S.last;if(!r)return;const k=D.hoje(),x=ST.setDia(k,{...(ST.dia(k)||{}),peso:Math.round(r.w*10)/10});
-  if(!ST.d.perfil.altura)ST.perfil({altura:r.h,sexo:r.sex,atividade:r.act});
+  if(!ST.d.perfil.altura)ST.perfil({altura:r.h,...sexoCalc(r),atividade:r.act});
   toast(`Peso de ${f1(r.w)} kg registrado hoje.`,()=>ST.restaura(k,x.antes))};
-$('salvaPerfil').onclick=()=>{const r=S.last;if(!r)return;ST.perfil({altura:r.h,sexo:r.sex,atividade:r.act});toast(ST.d.perfil.nasc?'Perfil salvo.':'Perfil salvo. Informe sua data de nascimento em Metas para a idade se atualizar sozinha.')};
+/* com conta, o sexo vem do perfil da conta: a calculadora não troca */
+const sexoCalc=r=>N.logado()&&N.estado.perfil&&N.estado.perfil.sexo?{}:{sexo:r.sex};
+$('salvaPerfil').onclick=()=>{const r=S.last;if(!r)return;ST.perfil({altura:r.h,...sexoCalc(r),atividade:r.act});toast(ST.d.perfil.nasc?'Perfil salvo.':'Perfil salvo. Informe sua data de nascimento em Metas para a idade se atualizar sozinha.')};
 
 /* ================= ciclo das páginas ================= */
 const PAGS={painel,registrar:()=>{const k=R.alvo||R.k;R.alvo=null;if(k!==R.k||!R.sujo)carrega(k>D.hoje()?D.hoje():k);else lista()},graficos,calendario,metas,config};
 document.addEventListener('cf:page',e=>{const f=PAGS[e.detail];if(f)try{f()}catch(x){console.error(x)}});
 ST.on(info=>{const f=PAGS[cur];if(!f)return;try{
-  if(cur==='registrar'){if(info&&info.dia===R.k&&!R.sujo)carrega(R.k);else if(info&&(info.tudo||info.ext))carrega(R.k);else{lista();trLista()}}
-  else if(cur==='metas'){progMetas()}
+  if(cur==='registrar'){if(info&&info.dia===R.k&&!R.sujo)carrega(R.k);else if(info&&info.nuvem){if(info.dias&&info.dias.includes(R.k)&&!R.sujo)carrega(R.k);else{lista();trLista()}}else if(info&&(info.tudo||info.ext))carrega(R.k);else{lista();trLista()}}
+  else if(cur==='metas'){if(info&&((info.nuvem&&info.ajustes)||info.ext||info.tudo)&&!M.sujo)metas();else progMetas()}
   else f()}catch(x){console.error(x)}});
 /* dia virou com a página aberta (ex.: deixou aberta de um dia para o outro) */
 let diaAtual=D.hoje();setInterval(()=>{if(D.hoje()!==diaAtual){diaAtual=D.hoje();$('rData').max=diaAtual;$('mNasc').max=diaAtual;const f=PAGS[cur];if(f&&cur!=='registrar')f()}},60000);

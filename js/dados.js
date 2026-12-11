@@ -1,9 +1,11 @@
 /* Corpo em Foco · dados
-   Tudo fica só neste navegador (localStorage). Nada é enviado para servidores.
+   Sem conta, os dados ficam neste aparelho. Com conta, cada mudança vai sozinha
+   para a conta (CF.N, em nuvem.js) e este aparelho guarda só uma cópia de trabalho,
+   para o site abrir rápido e funcionar sem internet.
    - CF.D: datas sempre em texto "AAAA-MM-DD" no horário local (anos bissextos e
      horário de verão tratados pelo próprio Date, ao meio-dia, sem contas fixas).
    - CF.S: leitura, gravação, validação e migração dos dados (com número de versão).
-   - CF.IO: cópia de segurança (.json) e planilha (.csv): exportar e importar. */
+   - CF.IO: planilhas (.csv) para Excel e Google Planilhas. */
 'use strict';
 window.CF = window.CF || {};
 (function(CF){
@@ -67,7 +69,7 @@ function limpaDia(o){if(!o||typeof o!=='object')return null;const r={};
 
 /* ================= armazenamento ================= */
 const KEY='cf-dados',VERSAO=2;
-const novo=()=>({v:VERSAO,perfil:{nome:'',sexo:'f',nasc:'',altura:null,atividade:1.375},metas:{peso:null,pesoData:'',agua:null,exSemana:150,refeicoes:null,trSemana:null},dias:{},cfg:{ultBackup:0,criado:Date.now()}});
+const novo=()=>({v:VERSAO,perfil:{nome:'',sexo:'f',nasc:'',altura:null,atividade:1.375},metas:{peso:null,pesoData:'',agua:null,exSemana:150,refeicoes:null,trSemana:null},dias:{},cfg:{criado:Date.now()}});
 /* migração: cada versão futura ganha um passo aqui, e cópias antigas continuam abrindo */
 function migra(d){if(!d||typeof d!=='object')return novo();
   const n=novo();
@@ -84,7 +86,7 @@ function migra(d){if(!d||typeof d!=='object')return novo();
   const ex=numOk(m.exSemana,{min:0,max:3000,dec:0});n.metas.exSemana=ex==null?150:ex;
   n.metas.refeicoes=numOk(m.refeicoes,{min:1,max:12,dec:0})||null;
   n.metas.trSemana=numOk(m.trSemana,{min:1,max:14,dec:0})||null;
-  n.cfg.ultBackup=+c.ultBackup||0;n.cfg.criado=+c.criado||Date.now();
+  n.cfg.criado=+c.criado||Date.now();
   if(d.dias&&typeof d.dias==='object')for(const k of Object.keys(d.dias)){if(!D.ok(k)||k<D.INICIO)continue;const x=limpaDia(d.dias[k]);if(x)n.dias[k]=x}
   return n}
 /* formato compacto só para o armazenamento do navegador (cabe 30+ anos de treinos):
@@ -106,17 +108,26 @@ function carrega(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){ok=fa
       try{localStorage.setItem(KEY+'-corrompido-'+Date.now(),raw)}catch(_){}
       DADOS=novo()}}
   else DADOS=novo()}
-function grava(){try{localStorage.setItem(KEY,JSON.stringify(empacota(DADOS)));return true}catch(e){ok=false;aviso('Não consegui salvar neste navegador (memória cheia ou modo privado). Baixe uma cópia em Configurações.');return false}}
-function muda(info){grava();fns.forEach(f=>{try{f(info)}catch(e){console.error(e)}})}
+/* grava só se mudou (regravar igual faz as outras abas recarregarem à toa) */
+function grava(){try{const t=JSON.stringify(empacota(DADOS));if(localStorage.getItem(KEY)!==t)localStorage.setItem(KEY,t);return true}catch(e){ok=false;aviso('Não consegui salvar neste aparelho (memória cheia ou modo privado). Entre na sua conta para não perder seus registros.');return false}}
+/* avisa a tela; e a conta, se a mudança foi feita aqui (o que veio da conta não volta para ela) */
+let silencio=0;const ganchos=[];
+function avisa(info){fns.forEach(f=>{try{f(info)}catch(e){console.error(e)}})}
+function muda(info){grava();if(!silencio)ganchos.forEach(f=>{try{f(info)}catch(e){console.error(e)}});avisa(info)}
+/* texto do valor com as chaves em ordem: compara sem ligar para a ordem */
+function canon(v){if(Array.isArray(v))return'['+v.map(canon).join(',')+']';if(v&&typeof v==='object')return'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';return JSON.stringify(v??null)}
 function aviso(m){document.dispatchEvent(new CustomEvent('cf:aviso',{detail:m}))}
 carrega();
 /* outra aba mudou os dados: recarrega */
-addEventListener('storage',e=>{if(e.key===KEY){carrega();fns.forEach(f=>{try{f({ext:1})}catch(_){}})}});
+addEventListener('storage',e=>{if(e.key===KEY&&e.oldValue!==e.newValue){carrega();avisa({ext:1})}});
 
 const S={
   VERSAO,CAMPOS,DISP,limpaDia,
   get disponivel(){return ok},
   get d(){return DADOS},
+  canon,
+  /* a conta escuta as mudanças feitas neste aparelho */
+  aoGravar(f){ganchos.push(f)},
   on(f){fns.push(f)},
   dia(k){return DADOS.dias[k]||null},
   /* grava o dia inteiro (substitui); devolve o valor anterior para "desfazer" */
@@ -133,20 +144,37 @@ const S={
   primeiro(campo){for(const k of S.chaves()){const v=DADOS.dias[k][campo];if(v!=null)return{k,v}}return null},
   perfil(p){Object.assign(DADOS.perfil,p);DADOS=migra(DADOS);muda({perfil:1})},
   metas(m){Object.assign(DADOS.metas,m);DADOS=migra(DADOS);muda({metas:1})},
-  cfg(c){Object.assign(DADOS.cfg,c);grava()},
+
   /* valores calculados a partir do perfil */
   idade(){return D.idade(DADOS.perfil.nasc)},
   metaAgua(){if(DADOS.metas.agua)return DADOS.metas.agua;const p=S.ultimo('peso');return p?Math.round(p.v*35/50)*50:2000},
   metaExDia(){return DADOS.metas.exSemana/7},
   imc(peso){const h=DADOS.perfil.altura;return h&&peso?peso/((h/100)**2):null},
-  substitui(nd){DADOS=migra(nd);muda({tudo:1})},
-  apaga(){DADOS=novo();muda({tudo:1})},
-  tamanho(){try{return (localStorage.getItem(KEY)||'').length}catch(e){return 0}}
+  /* apaga tudo (na conta também: os dias viram "apagados" em todos os aparelhos) */
+  apaga(){const apagou=Object.keys(DADOS.dias);DADOS=novo();muda({tudo:1,apagou})},
+  /* ---- usado pela conta (CF.N): aplica o que veio de lá, sem mandar de volta ---- */
+  /* vivos: {data: dia}, apagados: [data]. Devolve as datas que mudaram de verdade. */
+  aplicarDias(vivos,apagados){const mud=[];
+    for(const k in vivos){if(!D.ok(k)||k<D.INICIO)continue;const x=limpaDia(vivos[k]);if(!x){if(DADOS.dias[k]){delete DADOS.dias[k];mud.push(k)}continue}
+      if(!DADOS.dias[k]||canon(DADOS.dias[k])!==canon(x)){DADOS.dias[k]=x;mud.push(k)}}
+    for(const k of apagados||[])if(DADOS.dias[k]){delete DADOS.dias[k];mud.push(k)}
+    if(mud.length){silencio++;try{muda({nuvem:1,dias:mud})}finally{silencio--}}
+    return mud},
+  /* ajustes: {perfil:{…}, metas:{…}}. Só regrava e redesenha se algo mudou. */
+  aplicarAjustes(o){const nd=migra({...DADOS,perfil:{...DADOS.perfil,...(o.perfil||{})},metas:{...DADOS.metas,...(o.metas||{})}});
+    const mud=['perfil','metas'].filter(k=>canon(nd[k])!==canon(DADOS[k]));
+    if(mud.length){mud.forEach(k=>DADOS[k]=nd[k]);silencio++;try{muda({nuvem:1,ajustes:mud})}finally{silencio--}}
+    return mud},
+  /* perfil e metas como vão para a conta */
+  valorAjuste(k){return k==='perfil'||k==='metas'?{...DADOS[k]}:null},
+  /* tem algo além do padrão? (para saber se vale mandar para a conta ao entrar) */
+  ajusteMexido(k){const n=novo();return canon(DADOS[k])!==canon(n[k])},
+  /* saiu da conta: os dados saem deste aparelho (continuam na conta) */
+  limparAparelho(){DADOS=novo();silencio++;try{muda({tudo:1})}finally{silencio--}}
 };
 
 /* ================= importar e exportar ================= */
 const IO={
-  json(){return JSON.stringify({app:'corpo-em-foco',versao:VERSAO,exportadoEm:new Date().toISOString(),dados:DADOS},null,1)},
   csv(lista){const sep=';',fmtN=(v,c)=>v==null?'':(c.dec?String(v).replace('.',','):String(v));
     const q=s=>/[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
     const L=['data;'+CAMPOS.map(c=>c.csv).join(sep)];
@@ -157,68 +185,6 @@ const IO={
     for(const r of S.entre(D.INICIO,'2200-12-31'))for(const t of r.tr||[]){const b=[r.k,t.ini||'',t.fim||'',t.min||'',T.TN[t.tipo]||'',q((t.g||[]).map(T.nomeG).join(', ')),q(t.nome||'')].join(';');
       if(!t.it)L.push(b+';;;;');else for(const x of t.it)L.push(b+';'+[q(x.n),x.s||'',x.r||'',x.kg==null?'':String(x.kg).replace('.',',')].join(';'))}
     return '\ufeff'+L.join('\r\n')},
-  modeloTreinos(){const h=D.hoje();return '\ufeffdata;inicio;fim;duracao_min;tipo;grupos;nome;exercicio;series;repeticoes;carga_kg\r\n'+h+';07:00;08:10;;Musculação;Peito, Tríceps;Treino A;Supino reto;4;10;40\r\n'+h+';07:00;08:10;;Musculação;Peito, Tríceps;Treino A;Tríceps corda;3;12;25\r\n'+h+';19:00;;30;Cardio;Cardio;Corrida;;;;\r\n'},
-  modelo(){return '﻿data;peso_kg;cintura_cm;agua_ml;exercicio_min;exercicio_tipo;refeicoes;disposicao;nota\r\n'+D.hoje()+';70,5;82;2000;30;Caminhada;4;4;Exemplo: apague esta linha\r\n'},
-  /* lê um arquivo de cópia (.json) ou planilha (.csv) e devolve uma prévia, sem gravar nada */
-  analisa(texto,nome){texto=String(texto||'').replace(/^﻿/,'');
-    if(texto.length>20e6)return{erro:'Arquivo grande demais (mais de 20 MB).'};
-    const t=texto.trim();if(!t)return{erro:'O arquivo está vazio.'};
-    if(t[0]==='{'){let o;try{o=JSON.parse(t)}catch(e){return{erro:'Este arquivo .json está danificado e não pôde ser lido.'}}
-      const d=desempacota(o&&o.dados&&typeof o.dados==='object'?o.dados:o);
-      if(!d||typeof d.dias!=='object')return{erro:'Este arquivo não parece ser uma cópia do Corpo em Foco.'};
-      const m=migra(d),total=Object.keys(d.dias||{}).length,validos=Object.keys(m.dias).length;
-      return{tipo:'json',dados:m,dias:m.dias,validos,ignorados:total-validos,erros:total-validos?[`${total-validos} dia(s) inválidos ou de antes de ${D.INICIO.slice(0,4)} serão ignorados.`]:[],
-        aviso:o.versao>VERSAO?'Esta cópia foi feita por uma versão mais nova do site. O que for reconhecido será importado.':'',exportadoEm:o.exportadoEm||''}}
-    return IO.analisaCSV(t)},
-  analisaCSV(t){const linhas=t.split(/\r\n|\n|\r/).filter(l=>l.trim());if(linhas.length<2)return{erro:'A planilha precisa de uma linha de títulos e pelo menos um dia.'};
-    const h=linhas[0],sep=[';','\t',','].map(s=>[s,h.split(s).length]).sort((a,b)=>b[1]-a[1])[0][0];
-    const cel=l=>{const r=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===sep){r.push(c);c=''}else c+=ch}r.push(c);return r.map(x=>x.trim())};
-    const nz=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
-    const ALI={data:['data','dia','date'],peso:['pesokg','peso','weight','kg'],cintura:['cinturacm','cintura','waist'],agua:['aguaml','agua','water','aguadia'],ex:['exerciciomin','exercicio','exerciciominutos','atividademin','minutos','exercise'],exTipo:['exerciciotipo','tipo','atividade','tipoexercicio'],ref:['refeicoes','refeicao','meals'],disp:['disposicao','humor','energia','mood'],nota:['nota','observacao','observacoes','obs','notes']};
-    const cab=cel(h).map(nz),idx={};
-    if(cab.some(c=>['series','repeticoes','reps','carga','cargakg'].includes(c)))return IO.analisaTreinos(linhas,cel,cab);for(const k in ALI){const i=cab.findIndex(c=>ALI[k].includes(c));if(i>=0)idx[k]=i}
-    if(idx.data==null)return{erro:'Não achei a coluna "data" na primeira linha da planilha.'};
-    if(Object.keys(idx).length<2)return{erro:'Não achei nenhuma coluna conhecida (peso_kg, agua_ml, exercicio_min…). Baixe o modelo em Configurações.'};
-    const dias={},erros=[];let ign=0;
-    for(let i=1;i<linhas.length;i++){const c=cel(linhas[i]),n=i+1,k=D.ler(c[idx.data]);
-      if(!k){ign++;if(erros.length<50)erros.push(`Linha ${n}: data "${(c[idx.data]||'').slice(0,20)}" não reconhecida.`);continue}
-      if(k<D.INICIO){ign++;if(erros.length<50)erros.push(`Linha ${n}: ${D.curta(k)} é antes de ${D.INICIO.slice(0,4)}, quando o site começou (ignorada).`);continue}
-      const o={},ruins=[];
-      for(const f of CAMPOS){if(idx[f.k]==null)continue;const v=c[idx[f.k]];if(v==null||v==='')continue;
-        if(f.txt)o[f.k]=v;else{let s=v.replace(/\s/g,'');if(f.dec===0)s=s.replace(/\.(?=\d{3}(\D|$))/g,'');const x=numOk(s,f);if(x==null||x===undefined)ruins.push(f.n.toLowerCase());else o[f.k]=x}}
-      if(ruins.length&&erros.length<50)erros.push(`Linha ${n}: ${ruins.join(', ')} fora da faixa aceita (ignorado).`);
-      const x=limpaDia(o);if(!x){ign++;continue}
-      dias[k]=dias[k]?{...dias[k],...x}:x}
-    const validos=Object.keys(dias).length;if(!validos)return{erro:'Nenhuma linha válida encontrada.',erros};
-    return{tipo:'csv',dias,validos,ignorados:ign,erros}},
-  /* planilha de treinos: junta as linhas do mesmo treino (mesmo dia, horário, tipo, grupos e nome) */
-  analisaTreinos(linhas,cel,cab){const T=CF.T,ALI={data:['data','dia','date'],ini:['inicio','horainicio','entrada'],fim:['fim','horafim','saida'],min:['duracaomin','duracao','minutos'],tipo:['tipo'],g:['grupos','grupo','musculos','grupomuscular'],nome:['nome','treino'],n:['exercicio','exercicios'],s:['series'],r:['repeticoes','reps'],kg:['cargakg','carga','peso','kg']};
-    const idx={};for(const k in ALI){const i=cab.findIndex(c=>ALI[k].includes(c));if(i>=0)idx[k]=i}
-    if(idx.data==null)return{erro:'Não achei a coluna "data" na primeira linha da planilha.'};
-    const GN={};T.GRUPOS.forEach(g=>{GN[T.nz(g.n)]=g.k;GN[g.k]=g.k});GN.pernas='pernas';GN.abdominal='abdomen';GN.gluteo='gluteos';GN.ombro='ombros';
-    const TP={};T.TIPOS.forEach(t=>{TP[T.nz(t[1])]=t[0];TP[t[0]]=t[0]});
-    const dias={},ses={},erros=[];let ign=0;const v=(c,k)=>idx[k]==null?'':(c[idx[k]]||'');
-    for(let i=1;i<linhas.length;i++){const c=cel(linhas[i]),n=i+1,k=D.ler(v(c,'data'));
-      if(!k){ign++;if(erros.length<50)erros.push(`Linha ${n}: data "${v(c,'data').slice(0,20)}" não reconhecida.`);continue}
-      if(k<D.INICIO){ign++;if(erros.length<50)erros.push(`Linha ${n}: ${D.curta(k)} é antes de ${D.INICIO.slice(0,4)}, quando o site começou (ignorada).`);continue}
-      let g=[];for(const p of v(c,'g').split(/[,+\/|]/).map(T.nz).filter(Boolean)){const x=GN[p]||GN[p.replace(/s$/,'')];if(x==='pernas')g.push('quadriceps','posterior','gluteos','panturrilha');else if(x)g.push(x);else if(erros.length<50)erros.push(`Linha ${n}: grupo "${p.slice(0,20)}" não reconhecido (ignorado).`)}
-      const ch=[k,v(c,'ini'),v(c,'fim'),v(c,'tipo'),g.join(),v(c,'nome')].join('|');
-      let t=ses[ch];if(!t){t=ses[ch]={ini:v(c,'ini'),fim:v(c,'fim'),min:v(c,'min'),tipo:TP[T.nz(v(c,'tipo'))]||(v(c,'tipo')?T.tipoDe(v(c,'tipo')):undefined),g,nome:v(c,'nome'),it:[]};(dias[k]=dias[k]||[]).push(t)}
-      if(v(c,'n'))t.it.push({n:v(c,'n'),s:v(c,'s'),r:v(c,'r'),kg:v(c,'kg').replace(/\s|kg/gi,'')})}
-    const out={};for(const k in dias){const tr=T.limpaTr(dias[k]);if(tr)out[k]={tr}}
-    const validos=Object.keys(out).length;if(!validos)return{erro:'Nenhum treino válido encontrado.',erros};
-    return{tipo:'treinos',dias:out,validos,ignorados:ign,erros}},
-  /* aplica a prévia: "juntar" mantém o que já existe e completa/atualiza os dias importados */
-  aplica(an,modo){if(an.tipo==='treinos')modo='juntar';if(modo==='substituir'){const base=an.tipo==='json'?an.dados:{...migra(DADOS),dias:{}};if(an.tipo!=='json')base.dias=an.dias;S.substitui(base);return}
-    const nd=migra(DADOS),det=tr=>(tr||[]).some(t=>t.g||t.it||t.ini);
-    for(const k in an.dias){const a=nd.dias[k],b=an.dias[k];
-      if(!a){nd.dias[k]=b;continue}
-      const m={...a,...b};
-      /* a planilha geral só tem os minutos: não troca um treino detalhado por um simples */
-      if(an.tipo==='csv'&&det(a.tr))m.tr=a.tr;
-      nd.dias[k]=m}
-    if(an.tipo==='json'){const p=an.dados.perfil,m=an.dados.metas;if(!nd.perfil.altura&&p.altura)nd.perfil=p;if(!nd.metas.peso&&m.peso)nd.metas=m}
-    S.substitui(nd)},
   baixa(nome,conteudo,tipo){const b=new Blob([conteudo],{type:tipo+';charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 };
 CF.D=D;CF.S=S;CF.IO=IO;

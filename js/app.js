@@ -126,9 +126,11 @@ const FAQ=[
  ['Como perder peso com segurança?','De forma gradual, com mais alimentos naturais, movimento regular, sono em dia e acompanhamento de um nutricionista ou médico. Dietas muito restritivas e remédios sem receita trazem riscos e costumam gerar efeito sanfona.',/perder peso|emagrec|dieta|secar|rapido|em uma semana|em 1 semana/],
  ['Como ganhar peso de forma saudável?','Aumente o número de refeições e inclua alimentos nutritivos, como ovos, leguminosas, castanhas e frutas, junto com treino de força. Procure um profissional para descartar causas médicas.',/ganhar peso|engordar|ganhar massa|muito magr/],
  ['O IMC vale para crianças e idosos?','Para menores de 18 anos, o IMC é avaliado em curvas de crescimento por idade e sexo. Para idosos, as faixas costumam ser diferentes. Nos dois casos, o ideal é a orientação de um profissional.',/crianca|adolescente|idos|menor de idade|filho/],
- ['Meus dados ficam salvos? Alguém vê?','Seus registros ficam guardados <b>só neste navegador</b>, no seu aparelho. Nada é enviado para servidores e ninguém mais tem acesso. Se limpar os dados do navegador, eles somem: por isso, baixe de vez em quando uma cópia de segurança em <b>Configurações</b>.',/privac|meus dados ficam|\bdados\b (ficam|sao)|salva|guarda|segur|envia|alguem ve/],
+ ['Meus dados ficam salvos? Alguém vê?','Com uma <b>conta</b> (opcional e grátis, em <b>Minha conta</b>), cada registro é salvo sozinho na hora, num banco de dados protegido em que só você vê e muda os seus dados. Mesmo se trocar de celular ou limpar o navegador, nada se perde. Sem conta, os registros ficam só neste aparelho.',/privac|meus dados ficam|\bdados\b (ficam|sao)|salva|guarda|segur|envia|alguem ve/],
  ['Como registro e acompanho meu progresso?','Na página <b>Registrar</b> você anota peso, água, exercício, refeições, cintura e disposição de qualquer dia, e pode editar ou excluir depois. O <b>Painel</b> mostra o resumo, os <b>Gráficos</b> mostram a evolução de 7 dias até muitos anos e o <b>Calendário</b> pinta cada dia. Também dá para registrar pelo chat: <b>hoje pesei 70 kg</b>.',/como registr|acompanh|progresso|historico|painel|grafico|calendario/],
- ['Como levo meus dados para outro aparelho?','Em <b>Configurações</b>, baixe a cópia de segurança (.json) e abra o site no outro aparelho. Lá, use <b>Restaurar ou importar</b> e escolha o arquivo. Também dá para importar uma planilha (.csv) do Excel ou do Google Planilhas.',/outro aparelho|outro celular|backup|copia de seguranca|importar|exportar|planilha|excel|csv/],
+ ['Como levo meus dados para outro aparelho?','Crie uma conta em <b>Minha conta</b> (dá para entrar com e-mail e senha). Depois, é só entrar com o mesmo e-mail no outro aparelho: tudo aparece lá, e o que mudar num aparelho aparece no outro. O que você já registrou sem conta vai junto ao entrar.',/outro aparelho|outro celular|outro computador|backup|copia de seguranca|sincroniz|criar (uma )?conta|minha conta|\blogin\b|fazer login/],
+ ['Esqueci minha senha. E agora?','Em <b>Minha conta</b>, toque em <b>Esqueci minha senha</b> e escreva o seu e-mail. Chega um link para criar uma senha nova; seus registros continuam salvos.',/esqueci (a |minha )?senha|recuperar (a )?senha|trocar (a )?senha|senha nova/],
+ ['Dá para baixar meus registros numa planilha?','Sim. Em <b>Configurações</b> há a planilha geral (.csv) e a planilha de treinos, com uma linha por exercício. As duas abrem no Excel e no Google Planilhas.',/planilha|excel|csv|exportar|baixar (meus )?(dados|registros)/],
  ['Quando procurar ajuda profissional?','Quando o peso gera sofrimento, quando há perda ou ganho rápido sem motivo, quando você evita comer, compensa o que comeu ou sente que perdeu o controle da alimentação. Nutricionista, médico e psicólogo podem trabalhar juntos.',/ajuda profissional|nutricionista|medico|psicolog|quando procurar/]];
 $('faqs').innerHTML=FAQ.map((f,i)=>`<details class="card qa tilt rv" data-tilt="3" style="--i:${i%6}"><summary><span class="n">${String(i+1).padStart(2,'0')}</span>${f[0]}</summary><div class="ans"><p>${f[1]}</p></div></details>`).join('');
 $('fq').oninput=()=>{const v=norm($('fq').value.trim());let n=0;document.querySelectorAll('#faqs .qa').forEach(d=>{const ok=!v||norm(d.textContent).includes(v);d.hidden=!ok;if(ok){n++;d.classList.add('in')}});$('fq0').hidden=n>0};
@@ -171,7 +173,7 @@ function toCalc(){closeChat();nav('inicio');setTimeout(()=>{if(S.pw){$('w').valu
 function cmd(c){const w=c.split(/\s+/)[0];
   if(/^(limpar|recomecar|reiniciar|reset)$/.test(w))return start();
   user('/'+c);
-  const pg={calculadora:'inicio',inicio:'inicio',painel:'painel',registrar:'registrar',graficos:'graficos',estatisticas:'graficos',calendario:'calendario',metas:'metas',perfil:'metas',config:'config',configuracoes:'config',dicas:'dicas',faq:'faq',duvidas:'faq',sobre:'sobre',creditos:'sobre'}[w];
+  const pg={calculadora:'inicio',inicio:'inicio',painel:'painel',registrar:'registrar',graficos:'graficos',estatisticas:'graficos',calendario:'calendario',metas:'metas',perfil:'metas',conta:'conta',login:'conta',config:'config',configuracoes:'config',dicas:'dicas',faq:'faq',duvidas:'faq',sobre:'sobre',creditos:'sobre'}[w];
   if(pg){bot('Abrindo! Fecho o chat para você ver a página.');q=q.then(()=>wait(500)).then(()=>{closeChat();nav(pg)});return}
   if(w==='tema'){toggleTheme();return bot('Pronto, tema trocado.')}
   if(w==='3d'||w==='leve'){const v=w==='leve'?false:!FX.on;set3d(v);return bot(v?'Animações 3D ligadas.':'Modo leve ativado: animações 3D desligadas.')}
@@ -336,11 +338,15 @@ $('fx3d').onclick=()=>set3d(!FX.on);
 
 /* ---------- páginas com transição 3D ---------- */
 const pill=$('pill'),mn=$('main'),navEl=$('nav');let cur=null,navT=0;
-const ROUTES={'':'home','#':'home','#inicio':'home','#calculadora':'home','#painel':'painel','#registrar':'registrar','#registro':'registrar','#graficos':'graficos','#estatisticas':'graficos','#calendario':'calendario','#metas':'metas','#perfil':'metas','#config':'config','#configuracoes':'config','#dicas':'dicas','#faq':'faq','#perguntas':'faq','#sobre':'sobre'};
-const route=()=>ROUTES[location.hash]||'home';
+const ROUTES={'':'home','#':'home','#inicio':'home','#calculadora':'home','#painel':'painel','#registrar':'registrar','#registro':'registrar','#graficos':'graficos','#estatisticas':'graficos','#calendario':'calendario','#metas':'metas','#perfil':'metas','#conta':'conta','#entrar':'conta','#login':'conta','#criar-conta':'conta','#esqueci-senha':'conta','#config':'config','#configuracoes':'config','#dicas':'dicas','#faq':'faq','#perguntas':'faq','#sobre':'sobre'};
+const route=()=>ROUTES[location.hash.split('?')[0]]||'home';
+/* atalhos com parâmetros: #esqueci-senha vira #conta?modo=esqueci */
+const APELIDOS={'#criar-conta':'#conta?modo=criar','#esqueci-senha':'#conta?modo=esqueci','#entrar':'#conta','#login':'#conta'};
+if(APELIDOS[location.hash])history.replaceState(null,'',location.pathname+location.search+APELIDOS[location.hash]);
 function pillTo(n){let alvo=null;navEl.querySelectorAll('a').forEach(a=>{const on=a.dataset.p===n&&a.offsetWidth>0;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','page');alvo=a}else a.removeAttribute('aria-current')});
   const more=$('more');more.classList.toggle('on',!alvo);if(!alvo)alvo=more;
   $('menu').querySelectorAll('a').forEach(a=>a.classList.toggle('on',ROUTES[a.getAttribute('href')]===n));
+  const cb=$('contaB');if(cb)cb.classList.toggle('on',n==='conta');
   pill.style.left=alvo.offsetLeft+'px';pill.style.width=alvo.offsetWidth+'px'}
 /* menu "Mais" */
 const menu=$('menu');
@@ -349,7 +355,8 @@ $('more').onclick=e=>{e.stopPropagation();menuOpen(menu.hidden)};
 document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('#menu'))menuOpen(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){menuOpen(false);$('more').focus()}});
 function show(n){const pg=$('p-'+n);document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p===pg));cur=n;pillTo(n);document.title=pg.dataset.title;scrollTo({top:0,behavior:'instant'});document.dispatchEvent(new CustomEvent('cf:page',{detail:n}));FX.observe(pg)}
-function go(){const n=route();if(n===cur){scrollTo({top:0,behavior:'smooth'});return}pillTo(n);clearTimeout(navT);
+function go(){if(APELIDOS[location.hash]){location.replace(APELIDOS[location.hash]);return}
+  const n=route();if(n===cur){if(n==='conta')document.dispatchEvent(new CustomEvent('cf:page',{detail:n}));scrollTo({top:0,behavior:'smooth'});return}pillTo(n);clearTimeout(navT);
   if(!FX.on||cur===null){show(n);return}
   mn.classList.add('leave');navT=setTimeout(()=>{mn.classList.remove('leave');mn.classList.add('enter');show(n);void mn.offsetWidth;mn.classList.remove('enter')},300)}
 addEventListener('hashchange',()=>{menuOpen(false);go()});addEventListener('resize',()=>pillTo(cur));
