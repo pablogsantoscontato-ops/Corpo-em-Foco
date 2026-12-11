@@ -1,82 +1,239 @@
-(function(){
-var $=function(i){return document.getElementById(i)};
-function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
-function go(n){document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="v-"+n)});document.querySelectorAll(".tab").forEach(function(t){t.classList.toggle("on",t.getAttribute("data-go")===n)});window.scrollTo({top:0,behavior:"smooth"})}
-document.querySelectorAll("[data-go]").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-go"))})});
-$("theme").addEventListener("click",function(){var d=document.documentElement,c=d.getAttribute("data-theme");var dark=c?c==="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.setAttribute("data-theme",dark?"light":"dark")});
-$("start").onclick=function(){$("calc").scrollIntoView({behavior:"smooth"});$("age").focus({preventScroll:true})};
-var dv=[22.4,18.9,26.1,24.0],di=0;setInterval(function(){di=(di+1)%dv.length;$("demo").textContent=String(dv[di]).replace(".",",")},2200);
-/* calculadora */
-var sex="f",meals=3,last=null;
-document.querySelectorAll("#sex button").forEach(function(b){b.onclick=function(){sex=b.getAttribute("data-v");document.querySelectorAll("#sex button").forEach(function(x){x.classList.toggle("on",x===b)})}});
-for(var i=1;i<=8;i++){(function(n){var b=el("button","",n===8?"8+":String(n));b.type="button";if(n===meals)b.classList.add("on");b.setAttribute("aria-label",n+" refeições");b.onclick=function(){meals=n;document.querySelectorAll("#meals button").forEach(function(x){x.classList.toggle("on",x===b)})};$("meals").appendChild(b)})(i)}
-var fm=function(n,d){return n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d})};
-var CL=[[18.5,"Abaixo do peso","#3b82f6"],[25,"Peso normal","#12b886"],[30,"Sobrepeso","#f5a623"],[35,"Obesidade grau I","#ff7a3d"],[40,"Obesidade grau II","#e5484d"],[99,"Obesidade grau III","#b3263a"]];
-function cls(b){for(var i=0;i<CL.length;i++)if(b<CL[i][0])return CL[i]}
-function gauge(b){
- var ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg");s.setAttribute("viewBox","0 0 300 175");s.setAttribute("class","gauge");s.setAttribute("role","img");s.setAttribute("aria-label","Medidor de IMC");
- var cuts=[10,18.5,25,30,35,40],cols=["#3b82f6","#12b886","#f5a623","#ff7a3d","#e5484d"];
- function pt(v,r){var a=Math.PI*(1-(v-10)/30);return[150+r*Math.cos(a),150-r*Math.sin(a)]}
- for(var i=0;i<5;i++){var p1=pt(cuts[i],120),p2=pt(cuts[i+1],120),p=document.createElementNS(ns,"path");p.setAttribute("d","M"+p1[0]+" "+p1[1]+" A120 120 0 0 1 "+p2[0]+" "+p2[1]);p.setAttribute("stroke",cols[i]);p.setAttribute("stroke-width","22");p.setAttribute("fill","none");s.appendChild(p)}
- var g=document.createElementNS(ns,"g");g.setAttribute("class","needle");g.innerHTML='<polygon points="146,150 154,150 150,44" fill="currentColor"/><circle cx="150" cy="150" r="9" fill="currentColor"/>';s.appendChild(g);
- var cl=Math.max(10,Math.min(40,b));setTimeout(function(){g.style.transform="rotate("+(((cl-10)/30)*180-90)+"deg)"},60);return s}
-function count(node,to,d){var t0=null;function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1200);node.textContent=fm(to*(1-Math.pow(1-p,3)),d);if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
-function calc(){
- var a=+$("age").value,h=+$("h").value,w=+$("w").value,out=$("out");out.innerHTML="";
- if(!(a>=5&&a<=100&&h>=100&&h<=250&&w>=20&&w<=300)){var e=el("div","warn pop","Confira os dados: idade de 5 a 100 anos, altura de 100 a 250 cm e peso de 20 a 300 kg.");out.appendChild(e);return}
- var hm=h/100,b=w/(hm*hm),c=cls(b);
- var box=el("div","card pop"),r=el("div","res"),L=el("div"),R=el("div");
- L.appendChild(gauge(b));
- var big=el("div","big","0");R.appendChild(el("small","","Seu IMC"));R.appendChild(big);count(big,b,1);
- var tg=el("span","tag",c[1]);tg.style.background=c[2];R.appendChild(tg);
- r.appendChild(L);r.appendChild(R);box.appendChild(r);
- var lo=18.5*hm*hm,hi=24.9*hm*hm,tmb=10*w+6.25*h-5*a+(sex==="m"?5:-161),get=tmb*(+$("act").value),agua=w*0.035;
- var st=el("div","stats"),it=[["Faixa de peso saudável",fm(lo,1)+" a "+fm(hi,1)+" kg"],["Metabolismo basal (estimado)",fm(tmb,0)+" kcal/dia"],["Gasto diário para manter o peso",fm(get,0)+" kcal"],["Água por dia (referência)",fm(agua,1)+" litros"]];
- it.forEach(function(x,i){var d=el("div");d.style.animationDelay=i*120+"ms";d.appendChild(el("span","",x[0]));d.appendChild(el("strong","",x[1]));st.appendChild(d)});box.appendChild(st);
- var msg;
- if(a<18)msg="Para menores de 18 anos o IMC deve ser avaliado em curvas de crescimento por idade e sexo. Converse com um pediatra ou médico para interpretar este número.";
- else if(b<18.5)msg="Seu IMC está abaixo da faixa de referência. Vale conversar com um médico ou nutricionista para entender o motivo e ganhar peso de forma saudável, sem pular refeições.";
- else if(b<25)msg="Seu peso está dentro da faixa de referência para a sua altura. Mantenha rotina de movimento, boa alimentação e sono.";
- else{var ex=w-hi;msg="Seu peso está cerca de "+fm(ex,1)+" kg acima do limite da faixa de referência para a sua altura. Mudanças graduais e acompanhadas por nutricionista ou médico costumam funcionar melhor do que dietas radicais.";}
- box.appendChild(el("div","msgbox",msg));
- var ml=meals<3?"Você faz "+meals+" refeição(ões) por dia. Poucas refeições podem aumentar a fome nas seguintes; um nutricionista ajuda a ver o que combina com sua rotina.":(meals<=5?"Fazer "+(meals===8?"8 ou mais":meals)+" refeições por dia está dentro do comum. O que mais importa é a qualidade e o tamanho das porções.":"Você faz "+(meals===8?"8 ou mais":meals)+" refeições por dia. Tudo bem, desde que as porções sejam ajustadas ao seu gasto diário.");
- box.appendChild(el("div","msgbox",ml));
- if(a>=65)box.appendChild(el("div","warn","Em pessoas idosas as faixas de IMC costumam ser diferentes. Peça orientação ao seu médico."));
- box.appendChild(el("div","warn","O IMC não diferencia músculo de gordura e não mede saúde por si só. Use como ponto de partida para uma conversa com um profissional."));
- out.appendChild(box);if(b>=18.5&&b<25&&a>=18)confetti();box.scrollIntoView({behavior:"smooth",block:"nearest"});
-}
-$("calcb").onclick=calc;
-/* perguntas */
-var FAQ=[["O IMC é confiável?","É uma triagem rápida, mas tem limites: não separa músculo de gordura e varia com idade e etnia. Atletas podem ter IMC alto com pouca gordura. Para um quadro completo, use também circunferência da cintura e avaliação profissional."],["Quantas refeições por dia são ideais?","Não existe um número único. Muitas pessoas se dão bem com 3 refeições principais e 1 a 3 lanches. O melhor é o que você consegue manter, com variedade, fibras e proteínas, respeitando fome e saciedade."],["Pular o café da manhã emagrece?","Não há resposta universal. O que pesa no resultado é o total do dia e a qualidade da comida. Se pular a refeição leva a exageros depois, talvez não ajude. Um nutricionista pode adaptar à sua rotina."],["Como perder peso com segurança?","De forma gradual, com mais alimentos naturais, movimento regular, sono em dia e acompanhamento de um nutricionista ou médico. Dietas muito restritivas e remédios sem receita trazem riscos e costumam gerar efeito sanfona."],["Beber água ajuda a emagrecer?","Ajuda na saciedade e no funcionamento do corpo, mas sozinha não faz emagrecer. A referência de cerca de 35 ml por kg de peso é um ponto de partida; pessoas ativas e em dias quentes precisam de mais."],["Como ganhar peso de forma saudável?","Aumente a quantidade de refeições e inclua alimentos densos em nutrientes, como pasta de amendoim, ovos, leguminosas e frutas, junto com treino de força. Procure um profissional para descartar causas médicas."],["Quando procurar ajuda profissional?","Quando o peso gera sofrimento, quando há perda ou ganho rápido sem motivo, quando você evita comer, compensa o que comeu ou sente que perdeu o controle da alimentação. Nutricionista, médico e psicólogo podem trabalhar juntos."]];
-FAQ.forEach(function(f){var q=el("div","q"),b=el("button","",f[0]);b.type="button";b.setAttribute("aria-expanded","false");b.appendChild(el("i","","+"));var a=el("div","ans"),w=el("div");w.appendChild(el("p","",f[1]));a.appendChild(w);q.appendChild(b);q.appendChild(a);b.onclick=function(){var o=!q.classList.contains("open");q.classList.toggle("open",o);b.setAttribute("aria-expanded",o)};$("faq").appendChild(q)});
-/* dicas */
-var TIPS=[["🥗","Monte o prato","Alimentação","Metade do prato com legumes e verduras, um quarto com proteína e um quarto com carboidrato de boa qualidade."],["🍽️","Coma devagar","Alimentação","Leve cerca de 20 minutos por refeição. O corpo demora um pouco para avisar que está satisfeito."],["💧","Água sempre à mão","Hidratação","Deixe uma garrafa por perto e beba ao longo do dia. A sede às vezes se confunde com fome."],["🚶","Mexa-se todo dia","Movimento","Comece com 30 minutos de caminhada na maioria dos dias e aumente aos poucos. Escadas e pausas ativas contam."],["🏋️","Treino de força","Movimento","Duas a três vezes por semana ajuda a manter músculos, ossos e o metabolismo."],["😴","Durma bem","Rotina","Dormir mal desregula fome e saciedade. Mire em 7 a 9 horas por noite, em horários regulares."],["🛒","Compre com lista","Rotina","Ir ao mercado com lista e depois de comer reduz compras por impulso."],["🧠","Evite o tudo ou nada","Mentalidade","Um dia fora do plano não estraga o resto. Retome na próxima refeição, sem culpa."]];
-var cats=["Todas"].concat(TIPS.map(function(t){return t[2]}).filter(function(v,i,a){return a.indexOf(v)===i}));
-function drawTips(c){$("tips").innerHTML="";TIPS.filter(function(t){return c==="Todas"||t[2]===c}).forEach(function(t,i){var b=el("button","tc");b.type="button";b.style.animation="pop .5s "+i*80+"ms backwards";var w=el("div"),f=el("div","f2"),k=el("div","k");f.appendChild(el("span","e",t[0]));f.appendChild(el("b","",t[1]));f.appendChild(el("small","",t[2]));k.appendChild(el("span","",t[3]));w.appendChild(f);w.appendChild(k);b.appendChild(w);b.onclick=function(){b.classList.toggle("flip")};$("tips").appendChild(b)})}
-cats.forEach(function(c){var b=el("button","btn",c);b.type="button";b.onclick=function(){drawTips(c)};$("filters").appendChild(b)});drawTips("Todas");
+/* Corpo em Foco · calculadora, dicas, FAQ, chat da Nina e páginas */
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
+const fm=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const FX=window.FX||{on:false,set(){},observe(){},redraw(){}};
+const S={sex:'f',meals:3,last:null,pw:null};
 
-/* efeitos */
-var RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
-(function(){var h=document.querySelector("#v-inicio h1"),n=0;if(!h||RM)return;
- function wrap(node){Array.prototype.slice.call(node.childNodes).forEach(function(c){if(c.nodeType===3){var f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(function(p){if(!p)return;if(/^\s+$/.test(p)){f.appendChild(document.createTextNode(p))}else{var w=document.createElement("span");w.className="w";w.style.animationDelay=(n++*90)+"ms";w.textContent=p;f.appendChild(w)}});node.replaceChild(f,c)}else if(c.nodeType===1)wrap(c)})}
- wrap(h);var sp=h.querySelector("span");if(sp)sp.style.display="block"})();
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
-function rv(){document.querySelectorAll(".calc,.q,.tc,.feat,.mq").forEach(function(x){if(!x.classList.contains("rv")){x.classList.add("rv");io.observe(x)}})}
-rv();new MutationObserver(rv).observe(document.body,{childList:true,subtree:true});
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".cta");if(!b)return;var r=b.getBoundingClientRect(),d=Math.max(r.width,r.height),p=document.createElement("span");p.className="rp";p.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";b.appendChild(p);setTimeout(function(){p.remove()},700)});
-var cur=$("cur"),dial=document.querySelector(".dial");
-document.addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;cur.style.opacity=1;cur.style.left=e.clientX+"px";cur.style.top=e.clientY+"px";
- if(dial&&!RM){var r=dial.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/r.width,y=(e.clientY-r.top-r.height/2)/r.height;dial.style.transform="perspective(700px) rotateY("+x*14+"deg) rotateX("+(-y*14)+"deg)"}});
-/* partículas */
-var cv=$("fx"),cx=cv.getContext("2d"),P=[],W,H,dpr=Math.min(devicePixelRatio||1,2);
-function rs(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}rs();addEventListener("resize",rs);
-var cols=["#12b886","#3b82f6","#ff8a3d"];
-for(var i=0;i<(W<700?24:46);i++)P.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*3+1,vx:(Math.random()-.5)*.3,vy:-Math.random()*.5-.15,c:cols[i%3],o:Math.random()*.4+.15});
-function tick(){cx.clearRect(0,0,W,H);P.forEach(function(p){p.x+=p.vx;p.y+=p.vy;if(p.y<-10){p.y=H+10;p.x=Math.random()*W}cx.globalAlpha=p.o;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.3);cx.fill()});requestAnimationFrame(tick)}
-if(!RM)tick();
-/* confete */
-function confetti(){if(RM)return;var c=$("cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
- var a=[],k=["#12b886","#3b82f6","#ff8a3d","#f5d742","#ff5d8f"];
- for(var i=0;i<140;i++)a.push({x:innerWidth/2,y:innerHeight*.55,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,s:Math.random()*8+4,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:k[i%5]});
- var t=0;(function f(){x.clearRect(0,0,c.width,c.height);a.forEach(function(p){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++t<150)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
-})();
+/* ---------- faixas do IMC (OMS, adultos) ---------- */
+const CL=[[18.5,'Abaixo do peso','#5b9cf5','menos de 18,5'],[25,'Peso normal','#34c88a','18,5 a 24,9'],[30,'Sobrepeso','#f2b84b','25 a 29,9'],[35,'Obesidade grau I','#f08a4b','30 a 34,9'],[40,'Obesidade grau II','#e5534b','35 a 39,9'],[Infinity,'Obesidade grau III','#c2414f','40 ou mais']];
+const cls=b=>CL.find(c=>b<c[0]);
+$('rng').innerHTML=CL.map((c,i)=>`<li data-i="${i}"><i style="background:${c[2]}"></i>${c[1]}<span>${c[3]}</span></li>`).join('');
+
+/* ---------- medidor ---------- */
+const NS='http://www.w3.org/2000/svg';
+function gauge(b,labels){
+  const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 -12 300 172');s.setAttribute('class','gauge');s.setAttribute('aria-hidden','true');
+  const cuts=[10,18.5,25,30,35,40],pt=(v,r)=>{const a=Math.PI*(1-(v-10)/30);return[150+r*Math.cos(a),150-r*Math.sin(a)]};
+  let h='';
+  for(let i=0;i<5;i++){const p1=pt(cuts[i]+(i?.25:0),118),p2=pt(cuts[i+1]-.25,118);h+=`<path class="seg" stroke="${CL[i][2]}" d="M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} A118 118 0 0 1 ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}"/>`}
+  if(labels)[18.5,25,30,35].forEach(v=>{const p=pt(v,146);h+=`<text class="lb" x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" text-anchor="middle">${String(v).replace('.',',')}</text>`});
+  h+='<g class="needle"><path d="M146 150 L150 50 L154 150 Z" fill="currentColor"/><circle cx="150" cy="150" r="10" fill="currentColor"/><circle cx="150" cy="150" r="4" fill="var(--card-s)"/></g>';
+  s.innerHTML=h;setNeedle(s,b);return s}
+function setNeedle(s,b){const n=s.querySelector('.needle'),c=Math.max(10,Math.min(40,b));requestAnimationFrame(()=>requestAnimationFrame(()=>{n.style.transform=`rotate(${((c-10)/30*180-90).toFixed(1)}deg)`}))}
+
+/* medidor de demonstração no topo */
+const demoG=gauge(10,false);$('hg').appendChild(demoG);
+const DV=[22.4,19.6,26.1,23.5,31.2,24];let di=0;
+function demo(){const v=DV[di%DV.length],c=cls(v);di++;setNeedle(demoG,v);$('demo').textContent=fm(v,1);$('demoC').textContent=c[1];$('demoC').style.setProperty('--c',c[2])}
+demo();setInterval(()=>{if(!document.hidden&&!$('scene').classList.contains('off'))demo()},2800);
+
+/* ---------- formulário ---------- */
+document.querySelectorAll('#sex button').forEach(b=>b.onclick=()=>{S.sex=b.dataset.v;document.querySelectorAll('#sex button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+$('meals').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<button type="button" data-n="${n}" aria-pressed="${n===3}" aria-label="${n===8?'8 ou mais':n} refeições">${n===8?'8+':n}</button>`).join('');
+$('meals').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.meals=+b.dataset.n;$('meals').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
+const num=v=>{const t=String(v).trim().replace(',','.');return /^\d+(\.\d+)?$/.test(t)?+t:NaN};
+function fieldErr(id,msg){const f=$(id).closest('.f');f.classList.toggle('bad',!!msg);$('e-'+id).textContent=msg||''}
+function readForm(){let a=num($('age').value),h=num($('h').value),w=num($('w').value),ok=true;
+  if(h>0&&h<3)h=Math.round(h*1000)/10; /* altura em metros */
+  if(!(a>=2&&a<=120&&Number.isInteger(a))){fieldErr('age',isNaN(a)?'Digite sua idade em anos.':'Use uma idade entre 2 e 120 anos.');ok=false}else fieldErr('age');
+  if(!(h>=50&&h<=250)){fieldErr('h',isNaN(h)?'Digite sua altura, tipo 170 ou 1,70.':'Use uma altura entre 50 e 250 cm.');ok=false}else fieldErr('h');
+  if(!(w>=10&&w<=350)){fieldErr('w',isNaN(w)?'Digite seu peso, tipo 70 ou 70,5.':'Use um peso entre 10 e 350 kg.');ok=false}else fieldErr('w');
+  return ok?{a,h,w,sex:S.sex,act:+$('act').value,actL:$('act').selectedOptions[0].textContent,meals:S.meals}:null}
+function compute(d){const hm=d.h/100,b=d.w/(hm*hm),lo=18.5*hm*hm,hi=24.9*hm*hm,tmb=10*d.w+6.25*d.h-5*d.a+(d.sex==='m'?5:-161),get=tmb*d.act;
+  return{...d,b,c:cls(b),lo,hi,tmb,get,agua:d.w*.035,perMeal:get/d.meals,adult:d.a>=18}}
+
+const IC={info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17h.01"/></svg>',
+  food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 4-3 7h3"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>'};
+function mealMsg(r){const n=r.meals===8?'8 ou mais':String(r.meals);
+  return r.meals<3?`Você faz ${n} ${r.meals===1?'refeição':'refeições'} por dia. Poucas refeições podem aumentar a fome nas seguintes; um nutricionista ajuda a ver o que combina com a sua rotina.`
+   :r.meals<=5?`Fazer ${n} refeições por dia está dentro do comum. O que mais importa é a qualidade da comida e o tamanho das porções.`
+   :`Você faz ${n} refeições por dia. Tudo bem, desde que as porções sejam ajustadas ao seu gasto diário.`}
+function mainMsg(r){
+  if(!r.adult)return['warn','Para menores de 18 anos, o IMC é avaliado em <b>curvas de crescimento</b> por idade e sexo, e não nas faixas de adultos. Converse com um pediatra ou médico para interpretar este número.'];
+  if(r.b<17)return['warn','Seu IMC está bem abaixo da faixa de referência. Procure um médico para entender o motivo e cuidar disso com segurança.'];
+  if(r.b<18.5)return['info',`Seu IMC está abaixo da faixa de referência. Vale conversar com um médico ou nutricionista para ganhar peso de forma saudável, sem pular refeições. Para chegar à faixa, seriam cerca de <b>${fm(r.lo-r.w,1)} kg</b>.`];
+  if(r.b<25)return['ok','Seu peso está <b>dentro da faixa de referência</b> para a sua altura. Siga com movimento, boa alimentação e sono em dia.'];
+  return['info',`Seu peso está cerca de <b>${fm(r.w-r.hi,1)} kg</b> acima do limite da faixa de referência para a sua altura. Mudanças graduais e acompanhadas por nutricionista ou médico costumam funcionar melhor do que dietas radicais.`]}
+function count(node,to,d){const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/1200);node.textContent=fm(to*(1-Math.pow(1-p,3)),d);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function render(r){S.last=r;const res=$('res');res.hidden=false;
+  const g=$('gauge');g.innerHTML='';g.appendChild(gauge(r.b,true));count($('imc'),r.b,1);
+  const cat=$('cat');if(r.adult){cat.textContent=r.c[1];cat.style.background=r.c[2]}else{cat.textContent='Use curvas de crescimento';cat.style.background='#93a9a0'}
+  $('result').style.setProperty('--rc',r.adult?r.c[2]:'#93a9a0');
+  $('sumtxt').textContent=`${fm(r.w,1)} kg · ${fm(r.h,0)} cm · ${r.a} anos · ${r.sex==='m'?'masculino':'feminino'} · atividade ${r.actL.split(' (')[0].toLowerCase()}`;
+  document.querySelectorAll('#rng li').forEach(li=>li.classList.toggle('on',r.adult&&+li.dataset.i===CL.indexOf(r.c)));
+  const T=r.adult?[['Faixa de peso saudável',`${fm(r.lo,1)} a ${fm(r.hi,1)} kg`],['Metabolismo basal (estimado)',`${fm(r.tmb)} kcal/dia`],['Gasto diário para manter o peso',`${fm(r.get)} kcal`],['Água por dia (referência)',`${fm(r.agua,1)} litros`]]
+    :[['IMC calculado',fm(r.b,1)],['Altura',`${fm(r.h,0)} cm`],['Peso',`${fm(r.w,1)} kg`],['Refeições por dia',r.meals===8?'8 ou mais':String(r.meals)]];
+  $('st').innerHTML=T.map((t,i)=>`<div class="t tilt rv" style="--i:${i}"><b>${t[1]}</b><span>${t[0]}</span></div>`).join('');
+  const N=[mainMsg(r),['food',mealMsg(r)+(r.adult?` Com seu gasto diário, isso dá cerca de <b>${fm(r.perMeal)} kcal por refeição</b>, em média.`:'')]];
+  if(r.a>=65)N.push(['warn','Em pessoas idosas as faixas de IMC costumam ser diferentes. Peça orientação ao seu médico.']);
+  N.push(['info','O IMC não diferencia músculo de gordura e não mede saúde sozinho. Use como ponto de partida para uma conversa com um profissional.']);
+  $('notes').innerHTML=N.map((n,i)=>`<div class="nt${n[0]==='warn'?' warn':''} rv" style="--i:${i}">${IC[n[0]]}<p>${n[1]}</p></div>`).join('');
+  FX.observe(res);setTimeout(()=>res.scrollIntoView({behavior:'smooth',block:'start'}),60)}
+function calc(){const d=readForm();if(!d){const b=document.querySelector('.f.bad input');if(b){shake(b);b.focus()}return}render(compute(d))}
+$('calcb').onclick=calc;
+['age','h','w'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();calc()}}));
+['age','h','w'].forEach(id=>$(id).addEventListener('input',()=>{if($(id).closest('.f').classList.contains('bad'))fieldErr(id)}));
+$('go').onclick=()=>{$('calc').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('age').focus({preventScroll:true}),500)};
+
+/* ---------- dicas ---------- */
+const TI={Alimentação:IC.food,Hidratação:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>',
+  Movimento:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4.5" r="1.8"/><path d="M8 21l3-6 3 2v5M6 12l3-3.5 4 1 3 3.5 3 .5M11 15l2-5.5"/></svg>',
+  Rotina:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  Mentalidade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6.4 5.3 5.3 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg>'};
+const TIPS=[['Monte o prato','Alimentação','Metade do prato com legumes e verduras, um quarto com proteína e um quarto com carboidrato de boa qualidade.'],
+ ['Coma devagar','Alimentação','Leve cerca de 20 minutos por refeição. O corpo demora um pouco para avisar que está satisfeito.'],
+ ['Comida de verdade','Alimentação','Prefira alimentos frescos e pouco processados. Ultraprocessados podem ser exceção, não a base do dia.'],
+ ['Água sempre à mão','Hidratação','Deixe uma garrafa por perto e beba ao longo do dia. A sede às vezes se confunde com fome.'],
+ ['Mexa-se todo dia','Movimento','Comece com 30 minutos de caminhada na maioria dos dias e aumente aos poucos. Escadas e pausas ativas contam.'],
+ ['Treino de força','Movimento','Duas a três vezes por semana ajuda a manter músculos, ossos e o metabolismo.'],
+ ['Durma bem','Rotina','Dormir mal desregula fome e saciedade. Mire em 7 a 9 horas por noite, em horários regulares.'],
+ ['Compre com lista','Rotina','Ir ao mercado com lista e depois de comer reduz compras por impulso.'],
+ ['Evite o tudo ou nada','Mentalidade','Um dia fora do plano não estraga o resto. Retome na próxima refeição, sem culpa.'],
+ ['Gentileza consigo','Mentalidade','Fale com você como falaria com um amigo. Mudanças duram mais quando vêm do cuidado, não da cobrança.'],
+ ['Pausas de tela','Rotina','Levante a cada hora, alongue e respire. Seu corpo agradece no fim do dia.'],
+ ['Hidrate no calor','Hidratação','Em dias quentes ou com treino, beba mais do que o habitual e inclua frutas ricas em água.']];
+const CATS=['Todas',...new Set(TIPS.map(t=>t[1]))];
+$('filters').innerHTML=CATS.map((c,i)=>`<button type="button" aria-pressed="${i===0}">${c}</button>`).join('');
+function drawTips(c){$('tips').innerHTML=TIPS.filter(t=>c==='Todas'||t[1]===c).map((t,i)=>`<button class="tc" type="button" style="animation-delay:${i*60}ms" aria-label="${esc(t[0])}: toque para ver a dica"><div class="in3"><div class="fc"><span class="hint">toque para virar</span><span class="ico">${TI[t[1]]}</span><b>${t[0]}</b><small>${t[1]}</small></div><div class="bc">${t[2]}</div></div></button>`).join('')}
+$('filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('filters').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawTips(b.textContent)};
+$('tips').onclick=e=>{const b=e.target.closest('.tc');if(b){b.classList.toggle('flip');b.setAttribute('aria-pressed',String(b.classList.contains('flip')))}};
+drawTips('Todas');
+
+/* ---------- perguntas frequentes (também usadas pela Nina) ---------- */
+const FAQ=[
+ ['O que é o IMC?','O Índice de Massa Corporal relaciona peso e altura: <b>peso ÷ altura²</b>. É uma triagem rápida usada no mundo todo para ver se o peso está dentro de uma faixa de referência para a altura.',/o que (e|significa) (o )?imc|imc e o que|^imc\??$|indice de massa/],
+ ['O IMC é confiável?','É uma triagem útil, mas tem limites: não separa músculo de gordura e varia com idade e etnia. Atletas podem ter IMC alto com pouca gordura. Para um quadro completo, use também a medida da cintura e uma avaliação profissional.',/confiavel|confiar|limite|musculo|atleta|serve mesmo/],
+ ['Qual é a faixa de peso saudável?','É a faixa de peso em que o IMC fica entre <b>18,5 e 24,9</b> para a sua altura. A calculadora mostra esses dois limites em quilos.',/faixa|peso ideal|peso saudavel|peso certo/],
+ ['O que é metabolismo basal?','É a energia que o corpo gasta em repouso para se manter funcionando. Usamos a fórmula de <b>Mifflin-St Jeor</b>, que considera peso, altura, idade e sexo. Multiplicado pelo nível de atividade, vira o gasto diário.',/metabolismo|basal|\btmb\b|gasto diario|caloria/],
+ ['Quanta água devo beber?','Uma referência comum é cerca de <b>35 ml por kg</b> de peso por dia. Pessoas ativas, em dias quentes ou com orientação médica específica podem precisar de quantidades diferentes.',/agua|hidrat|beber|litro/],
+ ['Quantas refeições por dia são ideais?','Não existe um número único. Muitas pessoas se dão bem com 3 refeições principais e 1 a 3 lanches. O melhor é o que você consegue manter, com variedade, fibras e proteínas, respeitando fome e saciedade.',/refei|quantas vezes (devo )?comer|lanche/],
+ ['Pular o café da manhã emagrece?','Não há resposta universal. O que pesa no resultado é o total do dia e a qualidade da comida. Se pular a refeição leva a exageros depois, talvez não ajude.',/cafe da manha|pular (a )?refei|jejum intermitente/],
+ ['Como perder peso com segurança?','De forma gradual, com mais alimentos naturais, movimento regular, sono em dia e acompanhamento de um nutricionista ou médico. Dietas muito restritivas e remédios sem receita trazem riscos e costumam gerar efeito sanfona.',/perder peso|emagrec|dieta|secar|rapido|em uma semana|em 1 semana/],
+ ['Como ganhar peso de forma saudável?','Aumente o número de refeições e inclua alimentos nutritivos, como ovos, leguminosas, castanhas e frutas, junto com treino de força. Procure um profissional para descartar causas médicas.',/ganhar peso|engordar|ganhar massa|muito magr/],
+ ['O IMC vale para crianças e idosos?','Para menores de 18 anos, o IMC é avaliado em curvas de crescimento por idade e sexo. Para idosos, as faixas costumam ser diferentes. Nos dois casos, o ideal é a orientação de um profissional.',/crianca|adolescente|idos|menor de idade|filho/],
+ ['Meus dados ficam salvos?','<b>Não.</b> Tudo é calculado no seu navegador e nada é enviado para servidores. O site só lembra o tema e se o 3D está ligado.',/privac|meus dados|\bdados\b|salva|guarda|segur|envia/],
+ ['Quando procurar ajuda profissional?','Quando o peso gera sofrimento, quando há perda ou ganho rápido sem motivo, quando você evita comer, compensa o que comeu ou sente que perdeu o controle da alimentação. Nutricionista, médico e psicólogo podem trabalhar juntos.',/ajuda profissional|nutricionista|medico|psicolog|quando procurar/]];
+$('faqs').innerHTML=FAQ.map((f,i)=>`<details class="card qa tilt rv" data-tilt="3" style="--i:${i%6}"><summary><span class="n">${String(i+1).padStart(2,'0')}</span>${f[0]}</summary><div class="ans"><p>${f[1]}</p></div></details>`).join('');
+$('fq').oninput=()=>{const v=norm($('fq').value.trim());let n=0;document.querySelectorAll('#faqs .qa').forEach(d=>{const ok=!v||norm(d.textContent).includes(v);d.hidden=!ok;if(ok){n++;d.classList.add('in')}});$('fq0').hidden=n>0};
+
+/* ---------- Nina (chat) ---------- */
+const M=$('msgs');let q=Promise.resolve(),gen=0,busy=0,started=false;
+const wait=t=>new Promise(r=>setTimeout(r,t));
+const down=()=>{while(M.children.length>80)M.firstChild.remove();M.scrollTop=M.scrollHeight};
+function user(t){const d=document.createElement('div');d.className='m u';d.textContent=t;M.appendChild(d);down()}
+function bot(html,ms=650){const g=gen;busy++;q=q.then(async()=>{if(g!==gen)return;const d=document.createElement('div');d.className='m b dots';d.innerHTML='<i></i><i></i><i></i>';M.appendChild(d);down();
+  await wait(ms);if(g===gen){d.className='m b';d.innerHTML=html;down()}else d.remove()}).catch(e=>console.error(e)).finally(()=>{busy--});return q}
+function chips(list){const g=gen;q=q.then(()=>{if(g!==gen)return;$('qr').innerHTML=list.map(c=>`<button class="chip" type="button">${esc(c)}</button>`).join('');down()})}
+$('qr').onclick=e=>{const b=e.target.closest('.chip');if(b)say(b.textContent)};
+const MENU=()=>S.last?['Meu resultado','Calorias por dia','Água por dia','Dicas','Como perder peso com segurança']:['Calcular meu IMC','O que é IMC?','Quanta água beber?','Refeições por dia','Dicas'];
+const hello=()=>{const h=new Date().getHours();return h>=5&&h<12?'Bom dia!':h>=12&&h<18?'Boa tarde!':'Boa noite!'};
+function start(){gen++;q=Promise.resolve();M.innerHTML='';$('qr').innerHTML='';S.pw=null;$('in').value='';cnt();
+  bot(`${hello()} Eu sou a <b>Nina</b>, assistente do Corpo em Foco.`);
+  bot('Posso tirar dúvidas sobre IMC, alimentação, água e sono, explicar seu resultado ou calcular seu IMC aqui mesmo. Experimente escrever: <b>70 kg e 1,70 m</b>.',900);chips(MENU())}
+const CMDS='Comandos:<br><b>/limpar</b> recomeça a conversa<br><b>/calculadora</b> abre a calculadora<br><b>/dicas</b> abre as dicas<br><b>/faq</b> abre as perguntas frequentes<br><b>/sobre</b> abre a página Sobre<br><b>/tema</b> troca entre claro e escuro<br><b>/3d</b> liga ou desliga as animações<br><b>/ajuda</b> mostra esta lista';
+const clean=t=>String(t||'').slice(0,500).normalize('NFC').replace(/[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁠-⁤⁦-⁩﻿]/g,' ').replace(/\p{M}{3,}/gu,m=>m.slice(0,2)).replace(/\s+/g,' ').trim();
+const BAD=/<[a-z!\/?]|javascript:|data:text|\bon\w+\s*=|\$\{|\{\{|https?:\/\/|www\./i;
+const hits=[];function flood(){const n=Date.now();while(hits.length&&n-hits[0]>10000)hits.shift();hits.push(n);return hits.length>8}
+function cnt(){const c=$('cnt'),l=$('in').value.length;c.textContent=l?l+'/240':'';c.classList.toggle('w',l>=216)}
+function warn(m){const c=$('cnt');c.textContent=m;c.classList.add('w');clearTimeout(c._t);c._t=setTimeout(cnt,2500)}
+function shake(el){el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk')}
+
+/* falas de cuidado: sempre têm prioridade */
+const CRISIS=/quero morrer|me matar|suicid|tirar (a )?minha (propria )?vida|nao quero (mais )?viver|me machucar|automutil|acabar com tudo/;
+const ED=/vomit|laxante|purga|parar de comer|nao comer nada|ficar sem comer|passar fome|jejum de (\d+ )?dias|anorex|bulimi|compulsao|me sinto (muito )?gord|odeio meu corpo|culpa (de|por|depois de) comer|nojo do meu corpo/;
+/* peso e altura escritos no chat */
+function parsePW(s){const t=s.replace(/(\d),(\d)/g,'$1.$2');let w=null,h=null,m;
+  if((m=t.match(/(\d{2,3}(?:\.\d{1,2})?)\s*(?:kg|quilos?|kilos?)\b/)))w=+m[1];else if((m=t.match(/peso\s*(?:de|e|:)?\s*(\d{2,3}(?:\.\d{1,2})?)/)))w=+m[1];
+  if((m=t.match(/\b([12]\.\d{1,2})\s*(?:m|metros?)?\b/)))h=+m[1]*100;else if((m=t.match(/\b(\d{3})\s*(?:cm|centimetros?)\b/)))h=+m[1];else if((m=t.match(/altura\s*(?:de|e|:)?\s*(\d{3})/)))h=+m[1];
+  if(w!==null&&!(w>=10&&w<=350))w=null;if(h!==null&&!(h>=50&&h<=250))h=null;return{w,h}}
+function quick(w,h){const b=w/((h/100)**2),c=cls(b),lo=18.5*(h/100)**2,hi=24.9*(h/100)**2;S.pw={w,h};
+  bot(`Com <b>${fm(w,1)} kg</b> e <b>${fm(h/100,2)} m</b>, seu IMC é <b>${fm(b,1)}</b>, na faixa de <b>${c[1].toLowerCase()}</b> para adultos. A faixa de peso saudável para essa altura vai de <b>${fm(lo,1)} a ${fm(hi,1)} kg</b>.`);
+  bot('Para ver calorias, água e o medidor completo, eu preencho a calculadora para você. Só falta a idade.',800);chips(['Abrir a calculadora com esses dados','O IMC é confiável?','Dicas'])}
+function nav(p){if(location.hash==='#'+p)go();else location.hash='#'+p}
+function toCalc(){closeChat();nav('inicio');setTimeout(()=>{if(S.pw){$('w').value=String(S.pw.w).replace('.',',');$('h').value=String(Math.round(S.pw.h))}$('calc').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>($('age').value?$('calcb'):$('age')).focus({preventScroll:true}),500)},cur==='home'?50:500)}
+function cmd(c){const w=c.split(/\s+/)[0];
+  if(/^(limpar|recomecar|reiniciar|reset)$/.test(w))return start();
+  user('/'+c);
+  const pg={calculadora:'inicio',inicio:'inicio',dicas:'dicas',faq:'faq',duvidas:'faq',sobre:'sobre',creditos:'sobre'}[w];
+  if(pg){bot('Abrindo! Fecho o chat para você ver a página.');q=q.then(()=>wait(500)).then(()=>{closeChat();nav(pg)});return}
+  if(w==='tema'){toggleTheme();return bot('Pronto, tema trocado.')}
+  if(w==='3d'||w==='leve'){const v=w==='leve'?false:!FX.on;set3d(v);return bot(v?'Animações 3D ligadas.':'Modo leve ativado: animações 3D desligadas.')}
+  bot(w==='ajuda'?CMDS:'Não conheço esse comando. '+CMDS)}
+function say(txt){try{say0(txt)}catch(e){console.error(e);bot('Ops, algo deu errado aqui. Quer tentar de novo?');chips(['Limpar conversa'])}}
+function say0(txt){txt=clean(txt);if(busy>=3){shake($('in'));return}if(flood()){shake($('in'));warn('Calma, vamos mais devagar.');return}
+  if(!txt){shake($('in'));return}if(txt.length>240){shake($('in'));warn('Muito longo! O limite é de 240 caracteres.');return}
+  if(BAD.test(txt)){shake($('in'));bot('Por segurança, não aceito códigos nem links aqui. Escreva só texto normal.');return}
+  if(txt[0]==='/')return cmd(norm(txt.slice(1)).trim());
+  user(txt);reply(norm(txt))}
+function reply(s){
+  if(CRISIS.test(s)){bot('Sinto muito que você esteja passando por isso. Você não precisa passar por esse momento sem apoio. O <b>CVV</b> atende 24 horas, de graça, pelo telefone <b>188</b> ou pelo chat em cvv.org.br. Se estiver em perigo agora, ligue <b>192</b> (SAMU) ou vá a um pronto-socorro.',700);return}
+  if(ED.test(s)){bot('Obrigada por compartilhar isso comigo. Sentimentos difíceis com a comida e com o corpo são mais comuns do que parece, e existe ajuda de verdade. Um <b>psicólogo</b>, <b>nutricionista</b> ou <b>médico</b> pode te acompanhar com cuidado e sem julgamento.',700);bot('Se a angústia ficar muito forte, o <b>CVV</b> atende 24 horas pelo <b>188</b>. Você merece cuidado, não cobrança.',900);return}
+  if(/limpar conversa|recomec/.test(s))return start();
+  if(/abrir a calculadora|calculadora com esses|ver resultado completo|abrir calculadora/.test(s)){bot('Vamos lá! Abrindo a calculadora.',400);q=q.then(()=>wait(400)).then(toCalc);return}
+  const pw=parsePW(s);
+  if(pw.w&&pw.h)return quick(pw.w,pw.h);
+  if(pw.w||pw.h){if(pw.w)S.pw={w:pw.w,h:S.pw&&S.pw.h};else S.pw={w:S.pw&&S.pw.w,h:pw.h};
+    if(S.pw.w&&S.pw.h)return quick(S.pw.w,S.pw.h);
+    return bot(pw.w?'Anotei o peso. E qual é a sua altura? Pode ser tipo <b>1,70 m</b> ou <b>170 cm</b>.':'Anotei a altura. E qual é o seu peso? Tipo <b>70 kg</b>.')}
+  if(/calcular (meu )?imc|calcula|quero calcular/.test(s)){bot('Claro! Me diga peso e altura, por exemplo <b>70 kg e 1,70 m</b>. Ou use a calculadora completa, que também mostra calorias e água.');return chips(['Abrir a calculadora','O que é IMC?'])}
+  const r=S.last;
+  if(r){
+    if(/meu resultado|meu imc|o que deu|explica/.test(s))return bot(r.adult?`Seu IMC é <b>${fm(r.b,1)}</b>, na faixa de <b>${r.c[1].toLowerCase()}</b>. ${mainMsg(r)[1]}`:`Seu IMC é <b>${fm(r.b,1)}</b>. ${mainMsg(r)[1]}`);
+    if(r.adult&&/faixa|peso ideal|peso saudavel/.test(s))return bot(`Para a sua altura, a faixa de peso saudável vai de <b>${fm(r.lo,1)} a ${fm(r.hi,1)} kg</b>. Ela corresponde a um IMC entre 18,5 e 24,9.`);
+    if(r.adult&&/caloria|gasto|metabolismo|basal|tmb|kcal/.test(s))return bot(`Seu metabolismo basal estimado é de <b>${fm(r.tmb)} kcal</b> por dia. Com atividade ${r.actL.split(' (')[0].toLowerCase()}, o gasto para manter o peso fica perto de <b>${fm(r.get)} kcal</b>, cerca de ${fm(r.perMeal)} kcal por refeição. São estimativas, não metas.`);
+    if(r.adult&&/agua|hidrat|beber|litro/.test(s))return bot(`Uma boa referência para você é cerca de <b>${fm(r.agua,1)} litros</b> de água por dia. Em dias quentes ou com treino, um pouco mais.`);
+    if(/refei/.test(s))return bot(mealMsg(r))}
+  if(/\bdicas?\b/.test(s)){bot('Abrindo as dicas! Toque nos cartões para virar.',400);q=q.then(()=>wait(500)).then(()=>{closeChat();nav('dicas')});return}
+  for(const f of FAQ)if(f[2].test(s))return bot(f[1]);
+  if(/\bfaq\b|perguntas frequentes|duvidas/.test(s)){bot('Abrindo as perguntas frequentes!',400);q=q.then(()=>wait(500)).then(()=>{closeChat();nav('faq')});return}
+  if(/sono|dormir|dorm/.test(s))return bot('Dormir bem ajuda a regular a fome e a saciedade. A referência para adultos é de <b>7 a 9 horas por noite</b>, em horários parecidos todos os dias.');
+  if(/exercicio|treino|academia|caminhada|atividade/.test(s))return bot('Para adultos, a referência é de <b>150 minutos por semana</b> de atividade moderada, como caminhada rápida, mais treino de força duas vezes por semana. Comece no seu ritmo e aumente aos poucos.');
+  if(/quem (te )?(criou|fez)|criador|credito|autor|\bclaude\b|anthropic|\bias\b/.test(s))return bot('O Corpo em Foco foi criado por <b>Pablo Santos</b>, com a ajuda do <b>Claude</b> (da Anthropic) e de outras IAs. Veja os créditos na página Sobre.');
+  if(/obrigad|valeu|legal|top|show|incrivel|ajudou/.test(s))return bot('Por nada! Fico feliz em ajudar. Se quiser, pergunte mais alguma coisa.');
+  if(/^(oi+|ola|opa|e ai|eai|hey|bom dia|boa tarde|boa noite|salve)\b/.test(s))return bot(`${hello()} Em que posso ajudar?`),chips(MENU());
+  if(/quem e voce|quem e a nina|voce e/.test(s))return bot('Sou a Nina, uma assistente simples que mora neste site. Não sou médica nem nutricionista, mas explico os números e te ajudo a encontrar informação confiável.');
+  if(/ajuda|comando/.test(s))return bot(CMDS);
+  bot('Ainda não sei responder isso, mas posso ajudar com estes assuntos:');chips(MENU())}
+
+/* ---------- janela do chat ---------- */
+const modal=$('modal'),fab=$('fab');let lastFocus=null;
+function openChat(){if(!modal.hidden)return;lastFocus=document.activeElement;modal.hidden=false;document.body.classList.add('lock');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>modal.classList.add('open')));if(!started){started=true;start()}down();
+  if(matchMedia('(pointer:fine)').matches)setTimeout(()=>$('in').focus({preventScroll:true}),350)}
+function closeChat(){if(modal.hidden)return;modal.classList.remove('open');document.body.classList.remove('lock');modal.hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
+fab.onclick=openChat;
+modal.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeChat()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeChat()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-chat]');if(b){e.preventDefault();openChat()}});
+let lastClr=0;$('clr').onclick=()=>{const n=Date.now();if(n-lastClr<600)return;lastClr=n;start()};
+$('in').oninput=cnt;
+$('send').onclick=()=>{const i=$('in'),v=i.value;i.value='';say(v);cnt()};
+$('in').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('send').click()}};
+
+/* ---------- controles ---------- */
+function toggleTheme(){const r=document.documentElement,t=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=t;store.set('cf-theme',t);
+  document.querySelector('meta[name=theme-color]').content=t==='light'?'#f4f8f6':'#050b0a';FX.redraw()}
+$('tg').onclick=toggleTheme;
+function set3d(v){FX.set(v);$('fx3d').setAttribute('aria-pressed',String(FX.on));$('fx3d').title=FX.on?'Desligar as animações 3D (modo leve)':'Ligar as animações 3D'}
+$('fx3d').onclick=()=>set3d(!FX.on);
+
+/* ---------- páginas com transição 3D ---------- */
+const pill=$('pill'),mn=$('main'),navEl=$('nav');let cur=null,navT=0;
+const ROUTES={'':'home','#':'home','#inicio':'home','#calculadora':'home','#dicas':'dicas','#faq':'faq','#perguntas':'faq','#sobre':'sobre'};
+const route=()=>ROUTES[location.hash]||'home';
+function pillTo(n){navEl.querySelectorAll('a').forEach(a=>{const on=a.dataset.p===n;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','page');pill.style.left=a.offsetLeft+'px';pill.style.width=a.offsetWidth+'px'}else a.removeAttribute('aria-current')})}
+function show(n){const pg=$('p-'+n);document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p===pg));cur=n;pillTo(n);document.title=pg.dataset.title;scrollTo({top:0,behavior:'instant'});FX.observe(pg)}
+function go(){const n=route();if(n===cur){scrollTo({top:0,behavior:'smooth'});return}pillTo(n);clearTimeout(navT);
+  if(!FX.on||cur===null){show(n);return}
+  mn.classList.add('leave');navT=setTimeout(()=>{mn.classList.remove('leave');mn.classList.add('enter');show(n);void mn.offsetWidth;mn.classList.remove('enter')},300)}
+addEventListener('hashchange',go);addEventListener('resize',()=>pillTo(cur));
+document.fonts&&document.fonts.ready.then(()=>pillTo(cur));
+addEventListener('error',e=>console.error(e.error||e));
+$('yr').textContent=new Date().getFullYear();
+set3d(FX.on);go();
