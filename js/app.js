@@ -190,6 +190,8 @@ function acao(s){const C=window.CF;if(!C||!C.S)return false;const t=s.replace(/(
     if(/^(nao|n|cancela|cancelar|deixa|esquece)\b/.test(t)){S.act=null;bot('Tudo bem, não registrei nada.');chips(MENU());return true}
     S.act=null}
   if(/^desfazer\b/.test(t)){if(!S.undo){bot('Não tenho nada para desfazer agora.');return true}C.S.restaura(S.undo.k,S.undo.antes);S.undo=null;bot('Pronto, desfiz o último registro.');chips(MENU());return true}
+  if(/(letra|texto|fonte)s? (maior|grande|maiores)|aumenta\w* (a |o )?(letra|fonte|texto|tamanho)|nao (consigo|to conseguindo) (ler|enxergar)/.test(t)){setZoom(Math.min(2,zoomAtual()+1));bot('Pronto, aumentei o texto. Se quiser maior ainda, é só pedir de novo ou tocar no botão <b>A+</b> no topo.');return true}
+  if(/(letra|texto|fonte)s? (menor|normal|pequen)|diminu\w* (a |o )?(letra|fonte|texto)/.test(t)){setZoom(0);bot('Pronto, o texto voltou ao tamanho normal.');return true}
   const D=C.D,k=/\bontem\b/.test(t)?D.add(D.hoje(),-1):D.hoje(),quando=k===D.hoje()?'hoje':'ontem';let m;
   if(/(pesei|estou pesando|to pesando|estou com|meu peso (hoje |agora )?(e|esta|ta)|registr\w* (o |meu )?peso|anot\w* (o |meu )?peso)/.test(t)&&(m=t.match(/(\d{2,3}(?:\.\d)?)\s*(kg|quilos?|kilos?)?/))&&!/\b\d{3}\s*cm|\d\.\d{2}\s*m\b/.test(t)){
     const v=+m[1];if(!(v>=10&&v<=350)){bot('Esse peso parece fora do normal. Pode conferir? Aceito de 10 a 350 kg.');return true}
@@ -203,14 +205,14 @@ function acao(s){const C=window.CF;if(!C||!C.S)return false;const t=s.replace(/(
     ml=Math.round(ml);if(!(ml>0&&ml<=10000)){bot('Não entendi a quantidade. Tente assim: <b>bebi 500 ml</b> ou <b>bebi 2 copos</b>.');return true}
     return pede({tipo:'agua',k,v:ml,txt:`Somar <b>${fm(ml)} ml</b> de água ao dia de <b>${quando}</b>?`})}
   /* academia: "treinei peito e triceps das 7 as 8:30", "fui na academia das 18h as 19h30, costas e biceps" */
-  const T=C.T,GW={peito:['peito'],costas:['costas'],ombro:['ombros'],biceps:['biceps'],triceps:['triceps'],antebraco:['antebraco'],abdomen:['abdomen'],abdominal:['abdomen'],abs:['abdomen'],perna:['quadriceps','posterior','gluteos','panturrilha'],quadriceps:['quadriceps'],posterior:['posterior'],gluteo:['gluteos'],panturrilha:['panturrilha'],cardio:['cardio'],superiores:['peito','costas','ombros','biceps','triceps'],inferiores:['quadriceps','posterior','gluteos','panturrilha']};
+  const T=C.T,GW={peito:['peito'],costas:['costas'],ombro:['ombros'],biceps:['biceps'],triceps:['triceps'],antebraco:['antebraco'],braco:['biceps','triceps','antebraco'],abdomen:['abdomen'],abdominal:['abdomen'],abs:['abdomen'],perna:['quadriceps','posterior','gluteos','panturrilha'],quadriceps:['quadriceps'],posterior:['posterior'],gluteo:['gluteos'],panturrilha:['panturrilha'],cardio:['cardio'],superiores:['peito','costas','ombros','biceps','triceps'],inferiores:['quadriceps','posterior','gluteos','panturrilha']};
   if(/comecar (o )?treino sugerido/.test(t)){const g=S.trS||((C.T.sugestao(C.D.hoje())||{}).g);bot('Abrindo o treino com esses grupos já marcados. É só anotar os exercícios!',400);q=q.then(()=>wait(500)).then(()=>{closeChat();C.treino(C.D.hoje(),null,g?{g,tipo:'musc'}:null)});return true}
   if(/(o que|qual|que) (eu )?(treino|devo treinar|treinar)|sugere? (um )?treino|sugestao de treino|treino de hoje\??$/.test(t)){sugTreino(/amanha/.test(t));return true}
   if(/^(meus treinos|treinos da semana|como estao (meus )?treinos|ultimo treino)/.test(t)){meusTreinos();return true}
   if(/anotar (os )?exercicios|abrir (o )?treino/.test(t)){const u=S.trU;if(!u){bot('Ainda não tenho um treino aberto. Diga, por exemplo: <b>treinei peito das 7 às 8h</b>.');return true}
     bot('Abrindo o treino para você anotar os exercícios.',400);q=q.then(()=>wait(500)).then(()=>{closeChat();C.treino(u.k,u.i)});return true}
   if(/(treinei|malhei|academia|treino de|fiz (treino|musculacao)|musculacao)/.test(t)){
-    let g=[];for(const w in GW)if(new RegExp('\\b'+w+'s?\\b').test(t))g.push(...GW[w]);if(/corpo (todo|inteiro)|full ?body/.test(t))g.push('peito','costas','ombros','quadriceps','posterior','abdomen');g=[...new Set(g)];
+    let g=[];for(const w in GW)if(new RegExp('\\b'+w+'s?\\b').test(t)&&!(w==='perna'&&/\bperna de\b/.test(t)))g.push(...GW[w]);if(/corpo (todo|inteiro)|full ?body/.test(t))g.push('peito','costas','ombros','quadriceps','posterior','abdomen');g=[...new Set(g)];
     const hr=t.match(/\bd?[ae]s?\s*(\d{1,2})(?:\s*[h:]\s*(\d{2}))?\s*h?\s*(?:as|a|ate)\s*(\d{1,2})(?:\s*[h:]\s*(\d{2}))?/);
     let ini='',fim='',min=null;if(hr&&+hr[1]<24&&+hr[3]<24){ini=String(hr[1]).padStart(2,'0')+':'+(hr[2]||'00');fim=String(hr[3]).padStart(2,'0')+':'+(hr[4]||'00')}
     else if((m=t.match(/(\d+(?:\.\d+)?)\s*(h|horas?|hr)\s*(?:e\s*)?(\d{1,2})?\s*(min|minutos?)?|(\d+)\s*(min|minutos?)\b/)))min=m[5]?+m[5]:Math.round(+m[1]*60+(m[3]?+m[3]:0));
@@ -218,19 +220,20 @@ function acao(s){const C=window.CF;if(!C||!C.S)return false;const t=s.replace(/(
       if(!tr){bot('Não entendi o horário. Tente: <b>treinei peito das 7 às 8h30</b>.');return true}const x=tr[0];
       return pede({tipo:'tr',k,t:x,txt:`Registrar treino${x.g?' de <b>'+T.gruposTxt(x.g)+'</b>':''}${x.ini&&x.fim?` das <b>${x.ini}</b> às <b>${x.fim}</b>`:''}${x.min?' ('+T.durTxt(x.min)+')':''} em <b>${quando}</b>?`})}
     if(/(treinei|malhei|fui (na|pra|para a) academia)/.test(t)&&!/\d/.test(t)){bot('Boa! Me conta o que treinou e o horário, assim: <b>treinei costas e bíceps das 18h às 19h</b>. Também dá para anotar exercícios, séries e cargas na página Registrar.');chips(['O que treino hoje?','Abrir o painel']);return true}}
-  const EX={caminhei:'Caminhada',corri:'Corrida',pedalei:'Bicicleta',nadei:'Natação',malhei:'Musculação',treinei:'Treino',dancei:'Dança',alonguei:'Alongamento'};
-  const vb=t.match(/\b(fiz|treinei|caminhei|corri|pedalei|nadei|malhei|dancei|pratiquei|alonguei)\b/);
+  const EX={pulei:'Pular corda',caminhei:'Caminhada',corri:'Corrida',pedalei:'Bicicleta',nadei:'Natação',malhei:'Musculação',treinei:'Treino',dancei:'Dança',alonguei:'Alongamento'};
+  const vb=t.match(/\b(fiz|treinei|caminhei|corri|pedalei|nadei|malhei|dancei|pratiquei|alonguei|pulei)\b/);
   if(vb&&(m=t.match(/(\d+(?:\.\d+)?)\s*(h|horas?|hr)\s*(?:e\s*)?(\d{1,2})?\s*(min|minutos?)?|(\d+)\s*(min|minutos?)\b/))){
     const min=m[5]?+m[5]:Math.round(+m[1]*60+(m[3]?+m[3]:0));if(!(min>0&&min<=1440)){bot('Não entendi o tempo. Tente: <b>caminhei 30 min</b>.');return true}
     const tipo=EX[vb[1]]||((m=t.match(/\b(caminhada|corrida|musculacao|academia|bicicleta|bike|natacao|yoga|danca|futebol|funcional|pilates)\b/))?{musculacao:'Musculação',academia:'Musculação',bike:'Bicicleta',natacao:'Natação',danca:'Dança'}[m[1]]||m[1][0].toUpperCase()+m[1].slice(1):'');
-    return pede({tipo:'ex',k,v:min,ex:tipo,txt:`Somar <b>${min} min</b> de exercício${tipo?' ('+tipo.toLowerCase()+')':''} ao dia de <b>${quando}</b>?`})}
+    const km=(m=t.match(/(\d+(?:\.\d+)?)\s*(km|quilometros?)\b/))?+m[1]:null;
+    return pede({tipo:'ex',k,v:min,ex:tipo,km,txt:`Registrar <b>${tipo?tipo.toLowerCase()+' de ':''}${C.T.durTxt(min)}</b>${km?' ('+fm(km,km%1?1:0)+' km)':''} no dia de <b>${quando}</b>?`})}
   if(/meu progresso|como estou|como (eu )?(to|estou) indo|resumo|minha semana|meus dados|meu painel/.test(t)){progresso();return true}
   if(/quanto falta|minha meta|meta de peso/.test(t)){metaPeso();return true}
   return false}
 function pede(a){S.act=a;bot(a.txt);chips(['Sim, registrar','Não']);return true}
 function fazAcao(a){const C=window.CF,dia={...(C.S.dia(a.k)||{})};
   if(a.tipo==='peso')dia.peso=a.v;else if(a.tipo==='agua')dia.agua=(dia.agua||0)+a.v;
-  else{const t=a.tipo==='tr'?a.t:{min:a.v,nome:a.ex,tipo:C.T.tipoDe(a.ex)};dia.tr=[...(dia.tr||[]),t]}
+  else{const t=a.tipo==='tr'?a.t:{min:a.v,nome:a.ex,km:a.km,tipo:C.T.tipoDe(a.ex)};dia.tr=[...(dia.tr||[]),t]}
   const r=C.S.setDia(a.k,dia);S.undo={k:a.k,antes:r.antes};
   const d=C.S.dia(a.k)||{},meta=C.S.metaAgua();
   bot(a.tipo==='peso'?`Pronto! Peso de <b>${fm(a.v,1)} kg</b> registrado.`+(C.S.d.perfil.altura?` Seu IMC fica em <b>${fm(C.S.imc(a.v),1)}</b>.`:'')
@@ -320,6 +323,14 @@ const temaAtual=()=>{const m=store.get('cf-theme');return m==='light'||m==='syst
 sysDark.addEventListener&&sysDark.addEventListener('change',()=>{if(temaAtual()==='system')setTema('system')});
 function toggleTheme(){setTema(document.documentElement.dataset.theme==='light'?'dark':'light')}
 $('tg').onclick=toggleTheme;
+/* tamanho do texto (pensado para quem enxerga menos): 0 normal, 1 grande, 2 muito grande */
+const ZN=['normal','grande','muito grande'];
+function zoomAtual(){const h=document.documentElement.classList;return h.contains('z2')?2:h.contains('z1')?1:0}
+function setZoom(n){n=[0,1,2].includes(n)?n:0;const h=document.documentElement.classList;h.remove('z1','z2');if(n)h.add('z'+n);store.set('cf-zoom',String(n));
+  $('zoomB').textContent=n===2?'A−':'A+';$('zoomB').setAttribute('aria-label','Tamanho do texto: '+ZN[n]+'. Toque para '+(n===2?'voltar ao normal':'aumentar'));$('zoomB').title=n===2?'Voltar o texto ao normal':'Aumentar o texto';
+  document.dispatchEvent(new CustomEvent('cf:zoom'));dispatchEvent(new Event('resize'))}
+$('zoomB').onclick=()=>{const n=(zoomAtual()+1)%3;setZoom(n);if(window.CF&&CF.toast)CF.toast('Texto '+ZN[n]+'.')};
+setZoom(zoomAtual());
 function set3d(v){FX.set(v);document.dispatchEvent(new CustomEvent('cf:3d'));$('fx3d').setAttribute('aria-pressed',String(FX.on));$('fx3d').title=FX.on?'Desligar as animações 3D (modo leve)':'Ligar as animações 3D'}
 $('fx3d').onclick=()=>set3d(!FX.on);
 

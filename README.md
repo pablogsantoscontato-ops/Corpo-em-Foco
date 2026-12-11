@@ -23,7 +23,11 @@ Calcule seu **IMC**, veja a **faixa de peso saudável** para a sua altura, seu *
   - prévia do IMC do dia
   - editar e excluir com confirmação e botão Desfazer
   - histórico com filtros, busca e "mostrar mais"
-- **Treinos (academia)**:
+  - **buscar um dia específico**: digite 15/03/2027, 11/12, dezembro, 12/2026, 2027 ou uma palavra da observação ou da descrição de um treino. A data exata mostra o dia completo, com descrição, e botões para editar ou adicionar treino
+- **Treinos (academia, corrida, corda e mais)**:
+  - registro rápido em três toques: o que fez (Braços, Peito, Pernas… ou Corrida, Caminhada, Pular corda, Bicicleta, Natação, Esteira, Futebol, Dança, Luta, Funcional, Yoga, Alongamento), quanto tempo (15 min a 2 horas) e pronto. Exemplo: "treinei braço 45 min e já era"
+  - distância e ritmo automático (min/km) para corrida, caminhada, bicicleta e similares; descrição livre de cada treino
+  - "Mais detalhes" abre horário, tipo, grupos e exercícios para quem quer anotar tudo (o site lembra a escolha)
   - vários treinos no mesmo dia, cada um com horário de início e fim (a duração sai sozinha) ou só os minutos
   - tipo (musculação, cardio, funcional, esporte, alongamento) e vários grupos musculares de uma vez, com atalhos como "Peito + Tríceps" e "Pernas"
   - exercícios com séries, repetições e carga; sugestões de exercícios para os grupos marcados
@@ -32,10 +36,10 @@ Calcule seu **IMC**, veja a **faixa de peso saudável** para a sua altura, seu *
 - **Gráficos**:
   - períodos de 7 dias a 5 anos, "Tudo" ou personalizado
   - agrupamento automático por dia, semana, mês ou ano (no máximo ~120 pontos), então 30 anos de dados abrem sem travar
-  - peso com faixa saudável e meta, IMC, água, exercício, treinos, volume (séries × repetições × carga), grupos musculares, horário dos treinos, evolução de carga por exercício, refeições, disposição, cintura e exercício por dia da semana
+  - peso com faixa saudável e meta, IMC, água, exercício, treinos, volume (séries × repetições × carga), grupos musculares, horário dos treinos, distância, evolução de carga por exercício, refeições, disposição, cintura e exercício por dia da semana
   - feitos em SVG, sem biblioteca: se adaptam a qualquer tela e mostram o valor ao passar o mouse, tocar ou usar as setas do teclado
 - **Calendário**:
-  - visão de mês ou do ano inteiro, até 30 anos atrás
+  - visão de mês ou do ano inteiro, de 2026 (quando o site foi criado) até o ano atual; os anos novos aparecem sozinhos
   - cor por dias registrados, água, exercício, disposição ou peso
   - toque em um dia para ver, editar ou excluir; mostra também o total por ano
 - **Metas e perfil**:
@@ -43,7 +47,7 @@ Calcule seu **IMC**, veja a **faixa de peso saudável** para a sua altura, seu *
   - metas de peso (com data opcional), água, exercício semanal e refeições
   - progresso com tendência das últimas semanas
 - **Configurações**:
-  - tema escuro, claro ou do sistema, e liga/desliga do 3D
+  - tema escuro, claro ou do sistema, liga/desliga do 3D e **tamanho do texto** (normal, grande, muito grande)
   - cópia de segurança (.json), planilha geral (.csv) e planilha de treinos (.csv, uma linha por exercício) para Excel e Google Planilhas
   - importar arrastando o arquivo, com prévia, validação linha a linha e escolha entre juntar ou substituir
   - modelos das duas planilhas e apagar tudo
@@ -52,12 +56,14 @@ Calcule seu **IMC**, veja a **faixa de peso saudável** para a sua altura, seu *
 - **Dicas** em cartões 3D com filtros, **FAQ** com busca, página **Sobre**.
 - **Nina (chat)**:
   - calcula o IMC pela conversa e responde dúvidas
-  - registra no painel ("hoje pesei 70,5 kg", "bebi 2 copos", "caminhei 30 min", "treinei peito e tríceps das 7 às 8h30"), sempre pedindo confirmação, com Desfazer
+  - registra no painel ("hoje pesei 70,5 kg", "bebi 2 copos", "caminhei 30 min", "treinei peito e tríceps das 7 às 8h30", "treinei braço 40 min", "pulei corda 20 minutos", "corri 5 km em 28 min ontem"), sempre pedindo confirmação, com Desfazer
   - sugere o treino do dia ("o que treino hoje?") e resume a semana ("meus treinos")
   - resume seu progresso e quanto falta para a meta
+  - "aumentar a letra" e "letra normal" mudam o tamanho do texto
   - em mensagens de sofrimento, indica o CVV (188)
 - **Visual 3D**: hélice de DNA no fundo, medidor 3D, cartões com inclinação e transições entre páginas. Tem modo leve.
-- **Responsivo**: menu inferior no celular e no tablet, menu completo no computador.
+- **Responsivo**: menu inferior no celular e no tablet, menu completo no computador. Testado de 320 px (celular pequeno) a 1280 px, nos três tamanhos de texto, sem nada saindo da tela.
+- **Fácil para idosos**: botão **A+** no topo aumenta o texto de todo o site (1,15× ou 1,3×) e fica salvo; botões grandes, frases simples e registro de treino sem precisar digitar.
 
 ## Feito para durar
 
@@ -65,7 +71,9 @@ Calcule seu **IMC**, veja a **faixa de peso saudável** para a sua altura, seu *
 - Os dados têm número de versão e uma função de migração, então cópias antigas continuam abrindo em versões futuras.
 - Cada valor é validado ao ler e ao importar. Se o armazenamento estiver corrompido, o site guarda uma cópia do conteúdo estragado antes de recomeçar.
 - As datas são tratadas no horário local, ao meio-dia, para que horário de verão e anos bissextos não causem erros.
-- Testado com 30 anos de registros diários (10.981 dias): salvar leva cerca de 75 ms e os gráficos cerca de 20 ms. Dez anos de treinos (5 por semana, 6 exercícios cada) ocupam cerca de 1,2 MB.
+- Registros começam em 01/01/2026 (o site foi criado em dezembro de 2026); datas anteriores são recusadas no formulário e ignoradas, com aviso, ao importar.
+- No navegador os dados ficam num formato compacto (nomes de exercícios guardados uma vez só); a cópia .json continua legível.
+- Testado com 31 anos de registros diários (2026 a 2056, 11.303 dias, com treino, exercícios, descrição e observação quase todo dia): ocupa cerca de 2,1 MB, salvar leva cerca de 50 ms, os gráficos de "Tudo" abrem em cerca de 80 ms e a busca por data em cerca de 25 ms, no computador e no celular.
 - Registros antigos (versão 1, só minutos e tipo de exercício) viram treinos simples automaticamente.
 
 ## Desempenho

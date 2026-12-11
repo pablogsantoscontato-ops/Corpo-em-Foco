@@ -11,6 +11,8 @@ const pad=n=>String(n).padStart(2,'0');
 
 /* ================= datas ================= */
 const D={
+  /* o site começou em 2026 (primeiro commit): nenhum registro antes disso */
+  INICIO:'2026-01-01',
   MES:['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],
   MESC:['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],
   SEM:['domingo','segunda','terça','quarta','quinta','sexta','sábado'],
@@ -61,8 +63,7 @@ function limpaDia(o){if(!o||typeof o!=='object')return null;const r={};
   const T=CF.T;let tr=Array.isArray(o.tr)?T.limpaTr(o.tr):(r.ex||r.exTipo?T.limpaTr([{min:r.ex,nome:r.exTipo,tipo:T.tipoDe(r.exTipo)}]):null);
   delete r.ex;delete r.exTipo;
   if(tr){r.tr=tr;const m=tr.reduce((a,t)=>a+(t.min||0),0);if(m)r.ex=Math.min(1440,m);const rs=T.resumo(tr).slice(0,40);if(rs)r.exTipo=rs}
-  if(!Object.keys(r).length)return null;
-  r.at=typeof o.at==='number'&&isFinite(o.at)?o.at:Date.now();return r}
+  return Object.keys(r).length?r:null}
 
 /* ================= armazenamento ================= */
 const KEY='cf-dados',VERSAO=2;
@@ -84,16 +85,28 @@ function migra(d){if(!d||typeof d!=='object')return novo();
   n.metas.refeicoes=numOk(m.refeicoes,{min:1,max:12,dec:0})||null;
   n.metas.trSemana=numOk(m.trSemana,{min:1,max:14,dec:0})||null;
   n.cfg.ultBackup=+c.ultBackup||0;n.cfg.criado=+c.criado||Date.now();
-  if(d.dias&&typeof d.dias==='object')for(const k of Object.keys(d.dias)){if(!D.ok(k))continue;const x=limpaDia(d.dias[k]);if(x)n.dias[k]=x}
+  if(d.dias&&typeof d.dias==='object')for(const k of Object.keys(d.dias)){if(!D.ok(k)||k<D.INICIO)continue;const x=limpaDia(d.dias[k]);if(x)n.dias[k]=x}
   return n}
+/* formato compacto só para o armazenamento do navegador (cabe 30+ anos de treinos):
+   sem os campos calculados (ex, exTipo), nomes de exercícios num dicionário e
+   cada exercício como [nome, séries, repetições, carga]. Na memória e na cópia .json
+   o formato continua o legível. */
+function empacota(d){const nx=[],ix=new Map(),dias={};
+  for(const k in d.dias){const x=d.dias[k],o={};for(const f in x)if(f!=='ex'&&f!=='exTipo')o[f]=x[f];
+    if(x.tr)o.tr=x.tr.map(t=>t.it?{...t,it:t.it.map(i=>{let n=ix.get(i.n);if(n==null){n=nx.length;nx.push(i.n);ix.set(i.n,n)}const a=[n,i.s||0,i.r||0];if(i.kg!=null)a.push(i.kg);return a})}:t);
+    dias[k]=o}
+  return{...d,c:1,nx,dias}}
+function desempacota(d){if(!d||d.c!==1||!Array.isArray(d.nx)||!d.dias||typeof d.dias!=='object')return d;const nx=d.nx;
+  for(const k in d.dias){const x=d.dias[k];if(x&&Array.isArray(x.tr))x.tr=x.tr.map(t=>t&&Array.isArray(t.it)?{...t,it:t.it.map(a=>Array.isArray(a)?{n:nx[a[0]],s:a[1]||null,r:a[2]||null,kg:a.length>3?a[3]:null}:a)}:t)}
+  delete d.c;delete d.nx;return d}
 let DADOS=null,ok=true;const fns=[];
 function carrega(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){ok=false}
-  if(raw){try{DADOS=migra(JSON.parse(raw))}catch(e){
+  if(raw){try{DADOS=migra(desempacota(JSON.parse(raw)))}catch(e){
       /* arquivo corrompido: guarda uma cópia antes de recomeçar, para nada se perder */
       try{localStorage.setItem(KEY+'-corrompido-'+Date.now(),raw)}catch(_){}
       DADOS=novo()}}
   else DADOS=novo()}
-function grava(){try{localStorage.setItem(KEY,JSON.stringify(DADOS));return true}catch(e){ok=false;aviso('Não consegui salvar neste navegador (memória cheia ou modo privado). Baixe uma cópia em Configurações.');return false}}
+function grava(){try{localStorage.setItem(KEY,JSON.stringify(empacota(DADOS)));return true}catch(e){ok=false;aviso('Não consegui salvar neste navegador (memória cheia ou modo privado). Baixe uma cópia em Configurações.');return false}}
 function muda(info){grava();fns.forEach(f=>{try{f(info)}catch(e){console.error(e)}})}
 function aviso(m){document.dispatchEvent(new CustomEvent('cf:aviso',{detail:m}))}
 carrega();
@@ -107,7 +120,7 @@ const S={
   on(f){fns.push(f)},
   dia(k){return DADOS.dias[k]||null},
   /* grava o dia inteiro (substitui); devolve o valor anterior para "desfazer" */
-  setDia(k,o){if(!D.ok(k))return false;const antes=DADOS.dias[k]?{...DADOS.dias[k]}:null,x=limpaDia({...o,at:Date.now()});
+  setDia(k,o){if(!D.ok(k)||k<D.INICIO)return false;const antes=DADOS.dias[k]?{...DADOS.dias[k]}:null,x=limpaDia({...o,at:Date.now()});
     if(x)DADOS.dias[k]=x;else delete DADOS.dias[k];muda({dia:k});return{antes}},
   /* junta campos ao dia (ex.: +250 ml de água) */
   somaDia(k,campo,n){const d={...(DADOS.dias[k]||{})};d[campo]=(d[campo]||0)+n;if(d[campo]<=0)delete d[campo];return S.setDia(k,d)},
@@ -137,11 +150,11 @@ const IO={
   csv(lista){const sep=';',fmtN=(v,c)=>v==null?'':(c.dec?String(v).replace('.',','):String(v));
     const q=s=>/[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
     const L=['data;'+CAMPOS.map(c=>c.csv).join(sep)];
-    for(const r of lista||S.entre('1900-01-01','2200-12-31'))L.push(r.k+sep+CAMPOS.map(c=>{const v=r[c.k];if(v==null)return'';return c.txt?q(String(v)):fmtN(v,c)}).join(sep));
+    for(const r of lista||S.entre(D.INICIO,'2200-12-31'))L.push(r.k+sep+CAMPOS.map(c=>{const v=r[c.k];if(v==null)return'';return c.txt?q(String(v)):fmtN(v,c)}).join(sep));
     return '﻿'+L.join('\r\n')},
   /* planilha de treinos: uma linha por exercício */
   csvTreinos(){const T=CF.T,q=s=>/[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s,L=['data;inicio;fim;duracao_min;tipo;grupos;nome;exercicio;series;repeticoes;carga_kg'];
-    for(const r of S.entre('1900-01-01','2200-12-31'))for(const t of r.tr||[]){const b=[r.k,t.ini||'',t.fim||'',t.min||'',T.TN[t.tipo]||'',q((t.g||[]).map(T.nomeG).join(', ')),q(t.nome||'')].join(';');
+    for(const r of S.entre(D.INICIO,'2200-12-31'))for(const t of r.tr||[]){const b=[r.k,t.ini||'',t.fim||'',t.min||'',T.TN[t.tipo]||'',q((t.g||[]).map(T.nomeG).join(', ')),q(t.nome||'')].join(';');
       if(!t.it)L.push(b+';;;;');else for(const x of t.it)L.push(b+';'+[q(x.n),x.s||'',x.r||'',x.kg==null?'':String(x.kg).replace('.',',')].join(';'))}
     return '\ufeff'+L.join('\r\n')},
   modeloTreinos(){const h=D.hoje();return '\ufeffdata;inicio;fim;duracao_min;tipo;grupos;nome;exercicio;series;repeticoes;carga_kg\r\n'+h+';07:00;08:10;;Musculação;Peito, Tríceps;Treino A;Supino reto;4;10;40\r\n'+h+';07:00;08:10;;Musculação;Peito, Tríceps;Treino A;Tríceps corda;3;12;25\r\n'+h+';19:00;;30;Cardio;Cardio;Corrida;;;;\r\n'},
@@ -151,10 +164,10 @@ const IO={
     if(texto.length>20e6)return{erro:'Arquivo grande demais (mais de 20 MB).'};
     const t=texto.trim();if(!t)return{erro:'O arquivo está vazio.'};
     if(t[0]==='{'){let o;try{o=JSON.parse(t)}catch(e){return{erro:'Este arquivo .json está danificado e não pôde ser lido.'}}
-      const d=o&&o.dados&&typeof o.dados==='object'?o.dados:o;
+      const d=desempacota(o&&o.dados&&typeof o.dados==='object'?o.dados:o);
       if(!d||typeof d.dias!=='object')return{erro:'Este arquivo não parece ser uma cópia do Corpo em Foco.'};
       const m=migra(d),total=Object.keys(d.dias||{}).length,validos=Object.keys(m.dias).length;
-      return{tipo:'json',dados:m,dias:m.dias,validos,ignorados:total-validos,erros:total-validos?[`${total-validos} dia(s) com dados inválidos serão ignorados.`]:[],
+      return{tipo:'json',dados:m,dias:m.dias,validos,ignorados:total-validos,erros:total-validos?[`${total-validos} dia(s) inválidos ou de antes de ${D.INICIO.slice(0,4)} serão ignorados.`]:[],
         aviso:o.versao>VERSAO?'Esta cópia foi feita por uma versão mais nova do site. O que for reconhecido será importado.':'',exportadoEm:o.exportadoEm||''}}
     return IO.analisaCSV(t)},
   analisaCSV(t){const linhas=t.split(/\r\n|\n|\r/).filter(l=>l.trim());if(linhas.length<2)return{erro:'A planilha precisa de uma linha de títulos e pelo menos um dia.'};
@@ -169,6 +182,7 @@ const IO={
     const dias={},erros=[];let ign=0;
     for(let i=1;i<linhas.length;i++){const c=cel(linhas[i]),n=i+1,k=D.ler(c[idx.data]);
       if(!k){ign++;if(erros.length<50)erros.push(`Linha ${n}: data "${(c[idx.data]||'').slice(0,20)}" não reconhecida.`);continue}
+      if(k<D.INICIO){ign++;if(erros.length<50)erros.push(`Linha ${n}: ${D.curta(k)} é antes de ${D.INICIO.slice(0,4)}, quando o site começou (ignorada).`);continue}
       const o={},ruins=[];
       for(const f of CAMPOS){if(idx[f.k]==null)continue;const v=c[idx[f.k]];if(v==null||v==='')continue;
         if(f.txt)o[f.k]=v;else{let s=v.replace(/\s/g,'');if(f.dec===0)s=s.replace(/\.(?=\d{3}(\D|$))/g,'');const x=numOk(s,f);if(x==null||x===undefined)ruins.push(f.n.toLowerCase());else o[f.k]=x}}
@@ -186,6 +200,7 @@ const IO={
     const dias={},ses={},erros=[];let ign=0;const v=(c,k)=>idx[k]==null?'':(c[idx[k]]||'');
     for(let i=1;i<linhas.length;i++){const c=cel(linhas[i]),n=i+1,k=D.ler(v(c,'data'));
       if(!k){ign++;if(erros.length<50)erros.push(`Linha ${n}: data "${v(c,'data').slice(0,20)}" não reconhecida.`);continue}
+      if(k<D.INICIO){ign++;if(erros.length<50)erros.push(`Linha ${n}: ${D.curta(k)} é antes de ${D.INICIO.slice(0,4)}, quando o site começou (ignorada).`);continue}
       let g=[];for(const p of v(c,'g').split(/[,+\/|]/).map(T.nz).filter(Boolean)){const x=GN[p]||GN[p.replace(/s$/,'')];if(x==='pernas')g.push('quadriceps','posterior','gluteos','panturrilha');else if(x)g.push(x);else if(erros.length<50)erros.push(`Linha ${n}: grupo "${p.slice(0,20)}" não reconhecido (ignorado).`)}
       const ch=[k,v(c,'ini'),v(c,'fim'),v(c,'tipo'),g.join(),v(c,'nome')].join('|');
       let t=ses[ch];if(!t){t=ses[ch]={ini:v(c,'ini'),fim:v(c,'fim'),min:v(c,'min'),tipo:TP[T.nz(v(c,'tipo'))]||(v(c,'tipo')?T.tipoDe(v(c,'tipo')):undefined),g,nome:v(c,'nome'),it:[]};(dias[k]=dias[k]||[]).push(t)}
