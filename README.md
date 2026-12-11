@@ -70,7 +70,7 @@ Calcule seu **IMC**, veja a **faixa de peso saudável** para a sua altura, seu *
   - em mensagens de sofrimento, indica o CVV (188)
 - **Visual 3D**: hélice de DNA no fundo, medidor 3D, cartões com inclinação e transições entre páginas. Tem modo leve.
 - **Responsivo**: menu inferior no celular e no tablet, menu completo no computador. Testado de 320 px (celular pequeno) a 1280 px, nos três tamanhos de texto, sem nada saindo da tela.
-- **Fácil para idosos**: botão **Aa** no topo reúne tamanho do texto (normal, grande, maior), tema e animações; Nina explica o IMC e o que fazer em cada faixa; atividade física por dias de exercício na semana (0 a 7); demonstrações de 1 mês a 30 anos em Configurações, que nunca vão para a conta; botões grandes, frases simples e registro de treino sem precisar digitar.
+- **Fácil para idosos**: botão **Aa** no topo reúne tamanho do texto (normal, grande, maior), tema e animações; Nina explica o IMC e o que fazer em cada faixa; atividade física por dias de exercício na semana (0 a 7); demonstrações de 1 mês a 30 anos em Configurações, que nunca vão para a conta; **peso ano a ano** em Gráficos (média, começo e fim, menor e maior, e a diferença para o ano anterior); botões grandes, frases simples e registro de treino sem precisar digitar.
 
 ## Feito para durar
 

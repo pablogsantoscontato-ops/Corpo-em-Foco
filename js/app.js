@@ -247,9 +247,15 @@ function acao(s){const C=window.CF;if(!C||!C.S)return false;const t=s.replace(/(
     const tipo=EX[vb[1]]||((m=t.match(/\b(caminhada|corrida|musculacao|academia|bicicleta|bike|natacao|yoga|danca|futebol|funcional|pilates)\b/))?{musculacao:'Musculação',academia:'Musculação',bike:'Bicicleta',natacao:'Natação',danca:'Dança'}[m[1]]||m[1][0].toUpperCase()+m[1].slice(1):'');
     const km=(m=t.match(/(\d+(?:\.\d+)?)\s*(km|quilometros?)\b/))?+m[1]:null;
     return pede({tipo:'ex',k,v:min,ex:tipo,km,txt:`Registrar <b>${tipo?tipo.toLowerCase()+' de ':''}${C.T.durTxt(min)}</b>${km?' ('+fm(km,km%1?1:0)+' km)':''} no dia de <b>${quando}</b>?`})}
+  if(/(peso|pesei|pesava).*(cada ano|por ano|ano a ano|ano passado|anos? anterior|outros anos)|(compar|evolu)\w* (do |meu )?peso|quanto (eu )?pesava/.test(t)){pesoAno();return true}
   if(/meu progresso|como estou|como (eu )?(to|estou) indo|resumo|minha semana|meus dados|meu painel/.test(t)){progresso();return true}
   if(/quanto falta|minha meta|meta de peso/.test(t)){metaPeso();return true}
   return false}
+function pesoAno(){const C=window.CF,L=C.pesoAnos?C.pesoAnos():[];
+  if(!L.length){bot('Você ainda não registrou nenhum peso. Diga <b>hoje pesei 70 kg</b> e, a cada ano, eu comparo para você.');return}
+  const y=+C.D.hoje().slice(0,4),u=L.slice(-6);
+  bot('Seu peso médio de cada ano:<ul class="nina-l">'+u.map((a,i)=>{const ant=i?u[i-1]:L[L.length-u.length-1],d=ant?a.med-ant.med:null;return`<li><b>${a.y}</b>: ${fm(a.med,1)} kg${d==null||Math.abs(d)<.05?'':` (${d>0?'+':'−'}${fm(Math.abs(d),1)} kg)`}</li>`}).join('')+'</ul>'+(L.length>6?`Mostrei os últimos 6 anos de ${L.length}. `:'')+(L.some(a=>a.y===y)?'':`Ainda falta um peso de ${y}. `)+'A tabela completa está em <b>Gráficos</b>.',800);
+  chips(['Ver gráficos','Meu progresso'])}
 function pede(a){S.act=a;bot(a.txt);chips(['Sim, registrar','Não']);return true}
 function fazAcao(a){const C=window.CF,dia={...(C.S.dia(a.k)||{})};
   if(a.tipo==='peso')dia.peso=a.v;else if(a.tipo==='agua')dia.agua=(dia.agua||0)+a.v;

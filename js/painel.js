@@ -351,7 +351,41 @@ function graficos(){const[de,ate]=periodo(),dias=D.diff(de,ate)+1,
     const card=document.createElement('div');card.className='card ch-card';card.innerHTML='<h2>Exercício por dia da semana</h2><p class="sub">Média de minutos nos dias registrados.</p><div></div>';box.appendChild(card);
     G.desenha(card.lastChild,{tipo:'barras',rot:ord.map(i=>D.SEMC[i]),dica:ord.map(i=>cap(D.SEM[i])+` (${n[i]} ${n[i]===1?'dia':'dias'})`),series:[{nome:'Média',v:ord.map(i=>n[i]?s[i]/n[i]:null)}],un:'min',dec:0,titulo:'Exercício por dia da semana'})}
   if(l.some(r=>r.tr))academiaG(box,l,de,ate);
+  pesoAnos();
   if(sem.length){const p=document.createElement('p');p.className='sub';p.style.gridColumn='1/-1';p.textContent='Sem registros de '+sem.join(', ').replace(/, ([^,]*)$/,' e $1')+' neste período. Eles aparecem aqui assim que você registrar.';box.appendChild(p)}}
+
+/* peso ano a ano: sempre com todo o histórico (não depende do período escolhido),
+   para comparar um ano com o outro de um jeito fácil de ler */
+function pesoAnosDados(){const A={};
+  for(const k of ST.chaves()){const p=(ST.dia(k)||{}).peso;if(p==null)continue;const y=k.slice(0,4),a=A[y]||(A[y]={y:+y,n:0,s:0,min:p,max:p,ini:p,iniK:k,fim:p,fimK:k});
+    a.n++;a.s+=p;if(p<a.min)a.min=p;if(p>a.max)a.max=p;a.fim=p;a.fimK=k}
+  return Object.values(A).sort((a,b)=>a.y-b.y).map(a=>({...a,med:a.s/a.n}))}
+C.pesoAnos=pesoAnosDados;
+let anosTodos=false;
+function pesoAnos(){const box=$('gAnos'),L=pesoAnosDados();if(!L.length){box.hidden=true;box.innerHTML='';return}
+  const alt=ST.d.perfil.altura,hm=alt?(alt/100)**2:null,h=D.hoje(),yH=+h.slice(0,4);
+  const sinal=v=>Math.abs(v)<.05?'igual':(v>0?'+':'−')+f1(Math.abs(v))+' kg',cls=v=>Math.abs(v)<.05?'eq':v>0?'up':'dn';
+  const cat=b=>b<18.5?'abaixo do peso':b<25?'peso normal':b<30?'acima do peso':'obesidade';
+  const pri=L[0],ult=L[L.length-1],tot=ult.med-pri.med;
+  let frase;
+  if(L.length===1)frase=`Você tem pesos registrados só em <b>${ult.y}</b>, com média de <b>${f1(ult.med)} kg</b>. Continue registrando: no ano que vem dá para comparar.`;
+  else frase=`De <b>${pri.y}</b> para <b>${ult.y}</b>, seu peso médio ${Math.abs(tot)<.05?'ficou <b>igual</b>':tot<0?`<b>diminuiu ${f1(-tot)} kg</b>`:`<b>aumentou ${f1(tot)} kg</b>`} (de ${f1(pri.med)} para ${f1(ult.med)} kg).`;
+  if(!L.some(a=>a.y===yH))frase+=` Ainda não há peso registrado em <b>${yH}</b>: <a href="#registrar">registre o de hoje</a>.`;
+  const inv=L.slice().reverse(),vis=anosTodos?inv:inv.slice(0,5);
+  const linhas=vis.map((a,i)=>{const ant=inv[i+1],dAno=a.fim-a.ini,dAnt=ant?a.med-ant.med:null,b=hm?a.med/hm:null;
+    return `<div class="ap-l" role="row">
+      <div class="ap-y" role="cell"><b>${a.y}</b>${a.y===yH?'<small>este ano</small>':''}</div>
+      <div role="cell"><span class="ap-k">Peso médio</span><b class="ap-v">${f1(a.med)} kg</b>${b?`<small>IMC ${f1(b)} · ${cat(b)}</small>`:''}</div>
+      <div role="cell"><span class="ap-k">Começo → fim do ano</span><b>${f1(a.ini)} → ${f1(a.fim)} kg</b><small>${a.n>1?`<span class="${cls(dAno)}">${sinal(dAno)}</span> no ano`:'uma pesagem só'}</small></div>
+      <div role="cell"><span class="ap-k">Menor e maior</span><b>${f1(a.min)} a ${f1(a.max)} kg</b><small>${f0(a.n)} ${a.n===1?'pesagem':'pesagens'}</small></div>
+      <div role="cell"><span class="ap-k">Comparado ${ant?'a '+ant.y:'ao ano anterior'}</span>${dAnt==null?'<b class="eq">primeiro ano</b>':`<b class="${cls(dAnt)}">${sinal(dAnt)}</b><small>na média</small>`}</div>
+    </div>`}).join('');
+  const html=`<h2>Seu peso ano a ano</h2><p class="sub">${frase}</p>
+    <div class="ap-t2" role="table" aria-label="Peso de cada ano">${linhas}</div>
+    ${inv.length>5?`<button class="btn ghost sm ap-mais" type="button" id="gAnosMais" aria-expanded="${anosTodos}">${anosTodos?'Mostrar só os últimos 5 anos':`Ver todos os ${inv.length} anos`}</button>`:''}
+    <p class="sub ct-mini">Usa todos os seus registros, não só o período escolhido acima. ${alt?'':'Informe sua altura em <a href="#metas">Metas</a> para ver o IMC de cada ano.'}</p>`;
+  if(box.dataset.h!==html){box.innerHTML=html;box.dataset.h=html}box.hidden=false;
+  const m=$('gAnosMais');if(m)m.onclick=()=>{anosTodos=!anosTodos;pesoAnos();if(!anosTodos)box.scrollIntoView({block:'start'})}}
 
 /* gráficos da academia: grupos musculares, horário e evolução de carga */
 function academiaG(box,l,de,ate){const add=(h,wide)=>{const c=document.createElement('div');c.className='card ch-card'+(wide?' wide':'');c.innerHTML=h;box.appendChild(c);return c};
