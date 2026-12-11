@@ -56,16 +56,21 @@ function limpaDia(o){if(!o||typeof o!=='object')return null;const r={};
   for(const c of CAMPOS){const v=o[c.k];
     if(c.txt){if(typeof v==='string'){const t=v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,'').trim().slice(0,c.txt);if(t)r[c.k]=t}}
     else{const n=numOk(v,c);if(n!=null)r[c.k]=n}}
+  /* treinos: a lista "tr" manda; "ex" (minutos) e "exTipo" são calculados a partir dela.
+     Registros antigos (só minutos e tipo) viram um treino simples. */
+  const T=CF.T;let tr=Array.isArray(o.tr)?T.limpaTr(o.tr):(r.ex||r.exTipo?T.limpaTr([{min:r.ex,nome:r.exTipo,tipo:T.tipoDe(r.exTipo)}]):null);
+  delete r.ex;delete r.exTipo;
+  if(tr){r.tr=tr;const m=tr.reduce((a,t)=>a+(t.min||0),0);if(m)r.ex=Math.min(1440,m);const rs=T.resumo(tr).slice(0,40);if(rs)r.exTipo=rs}
   if(!Object.keys(r).length)return null;
   r.at=typeof o.at==='number'&&isFinite(o.at)?o.at:Date.now();return r}
 
 /* ================= armazenamento ================= */
-const KEY='cf-dados',VERSAO=1;
-const novo=()=>({v:VERSAO,perfil:{nome:'',sexo:'f',nasc:'',altura:null,atividade:1.375},metas:{peso:null,pesoData:'',agua:null,exSemana:150,refeicoes:null},dias:{},cfg:{ultBackup:0,criado:Date.now()}});
+const KEY='cf-dados',VERSAO=2;
+const novo=()=>({v:VERSAO,perfil:{nome:'',sexo:'f',nasc:'',altura:null,atividade:1.375},metas:{peso:null,pesoData:'',agua:null,exSemana:150,refeicoes:null,trSemana:null},dias:{},cfg:{ultBackup:0,criado:Date.now()}});
 /* migração: cada versão futura ganha um passo aqui, e cópias antigas continuam abrindo */
 function migra(d){if(!d||typeof d!=='object')return novo();
   const n=novo();
-  /* if(d.v===1){ ...converter para a versão 2...; d.v=2 } */
+  /* v1 → v2: os minutos de exercício viraram treinos (feito em limpaDia, abaixo) */
   const p=d.perfil||{},m=d.metas||{},c=d.cfg||{};
   n.perfil.nome=typeof p.nome==='string'?p.nome.trim().slice(0,30):'';
   n.perfil.sexo=p.sexo==='m'?'m':'f';
@@ -77,6 +82,7 @@ function migra(d){if(!d||typeof d!=='object')return novo();
   n.metas.agua=numOk(m.agua,{min:500,max:10000,dec:0})||null;
   const ex=numOk(m.exSemana,{min:0,max:3000,dec:0});n.metas.exSemana=ex==null?150:ex;
   n.metas.refeicoes=numOk(m.refeicoes,{min:1,max:12,dec:0})||null;
+  n.metas.trSemana=numOk(m.trSemana,{min:1,max:14,dec:0})||null;
   n.cfg.ultBackup=+c.ultBackup||0;n.cfg.criado=+c.criado||Date.now();
   if(d.dias&&typeof d.dias==='object')for(const k of Object.keys(d.dias)){if(!D.ok(k))continue;const x=limpaDia(d.dias[k]);if(x)n.dias[k]=x}
   return n}
@@ -133,6 +139,12 @@ const IO={
     const L=['data;'+CAMPOS.map(c=>c.csv).join(sep)];
     for(const r of lista||S.entre('1900-01-01','2200-12-31'))L.push(r.k+sep+CAMPOS.map(c=>{const v=r[c.k];if(v==null)return'';return c.txt?q(String(v)):fmtN(v,c)}).join(sep));
     return '﻿'+L.join('\r\n')},
+  /* planilha de treinos: uma linha por exercício */
+  csvTreinos(){const T=CF.T,q=s=>/[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s,L=['data;inicio;fim;duracao_min;tipo;grupos;nome;exercicio;series;repeticoes;carga_kg'];
+    for(const r of S.entre('1900-01-01','2200-12-31'))for(const t of r.tr||[]){const b=[r.k,t.ini||'',t.fim||'',t.min||'',T.TN[t.tipo]||'',q((t.g||[]).map(T.nomeG).join(', ')),q(t.nome||'')].join(';');
+      if(!t.it)L.push(b+';;;;');else for(const x of t.it)L.push(b+';'+[q(x.n),x.s||'',x.r||'',x.kg==null?'':String(x.kg).replace('.',',')].join(';'))}
+    return '\ufeff'+L.join('\r\n')},
+  modeloTreinos(){const h=D.hoje();return '\ufeffdata;inicio;fim;duracao_min;tipo;grupos;nome;exercicio;series;repeticoes;carga_kg\r\n'+h+';07:00;08:10;;Musculação;Peito, Tríceps;Treino A;Supino reto;4;10;40\r\n'+h+';07:00;08:10;;Musculação;Peito, Tríceps;Treino A;Tríceps corda;3;12;25\r\n'+h+';19:00;;30;Cardio;Cardio;Corrida;;;;\r\n'},
   modelo(){return '﻿data;peso_kg;cintura_cm;agua_ml;exercicio_min;exercicio_tipo;refeicoes;disposicao;nota\r\n'+D.hoje()+';70,5;82;2000;30;Caminhada;4;4;Exemplo: apague esta linha\r\n'},
   /* lê um arquivo de cópia (.json) ou planilha (.csv) e devolve uma prévia, sem gravar nada */
   analisa(texto,nome){texto=String(texto||'').replace(/^﻿/,'');
@@ -150,7 +162,8 @@ const IO={
     const cel=l=>{const r=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===sep){r.push(c);c=''}else c+=ch}r.push(c);return r.map(x=>x.trim())};
     const nz=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
     const ALI={data:['data','dia','date'],peso:['pesokg','peso','weight','kg'],cintura:['cinturacm','cintura','waist'],agua:['aguaml','agua','water','aguadia'],ex:['exerciciomin','exercicio','exerciciominutos','atividademin','minutos','exercise'],exTipo:['exerciciotipo','tipo','atividade','tipoexercicio'],ref:['refeicoes','refeicao','meals'],disp:['disposicao','humor','energia','mood'],nota:['nota','observacao','observacoes','obs','notes']};
-    const cab=cel(h).map(nz),idx={};for(const k in ALI){const i=cab.findIndex(c=>ALI[k].includes(c));if(i>=0)idx[k]=i}
+    const cab=cel(h).map(nz),idx={};
+    if(cab.some(c=>['series','repeticoes','reps','carga','cargakg'].includes(c)))return IO.analisaTreinos(linhas,cel,cab);for(const k in ALI){const i=cab.findIndex(c=>ALI[k].includes(c));if(i>=0)idx[k]=i}
     if(idx.data==null)return{erro:'Não achei a coluna "data" na primeira linha da planilha.'};
     if(Object.keys(idx).length<2)return{erro:'Não achei nenhuma coluna conhecida (peso_kg, agua_ml, exercicio_min…). Baixe o modelo em Configurações.'};
     const dias={},erros=[];let ign=0;
@@ -164,9 +177,31 @@ const IO={
       dias[k]=dias[k]?{...dias[k],...x}:x}
     const validos=Object.keys(dias).length;if(!validos)return{erro:'Nenhuma linha válida encontrada.',erros};
     return{tipo:'csv',dias,validos,ignorados:ign,erros}},
+  /* planilha de treinos: junta as linhas do mesmo treino (mesmo dia, horário, tipo, grupos e nome) */
+  analisaTreinos(linhas,cel,cab){const T=CF.T,ALI={data:['data','dia','date'],ini:['inicio','horainicio','entrada'],fim:['fim','horafim','saida'],min:['duracaomin','duracao','minutos'],tipo:['tipo'],g:['grupos','grupo','musculos','grupomuscular'],nome:['nome','treino'],n:['exercicio','exercicios'],s:['series'],r:['repeticoes','reps'],kg:['cargakg','carga','peso','kg']};
+    const idx={};for(const k in ALI){const i=cab.findIndex(c=>ALI[k].includes(c));if(i>=0)idx[k]=i}
+    if(idx.data==null)return{erro:'Não achei a coluna "data" na primeira linha da planilha.'};
+    const GN={};T.GRUPOS.forEach(g=>{GN[T.nz(g.n)]=g.k;GN[g.k]=g.k});GN.pernas='pernas';GN.abdominal='abdomen';GN.gluteo='gluteos';GN.ombro='ombros';
+    const TP={};T.TIPOS.forEach(t=>{TP[T.nz(t[1])]=t[0];TP[t[0]]=t[0]});
+    const dias={},ses={},erros=[];let ign=0;const v=(c,k)=>idx[k]==null?'':(c[idx[k]]||'');
+    for(let i=1;i<linhas.length;i++){const c=cel(linhas[i]),n=i+1,k=D.ler(v(c,'data'));
+      if(!k){ign++;if(erros.length<50)erros.push(`Linha ${n}: data "${v(c,'data').slice(0,20)}" não reconhecida.`);continue}
+      let g=[];for(const p of v(c,'g').split(/[,+\/|]/).map(T.nz).filter(Boolean)){const x=GN[p]||GN[p.replace(/s$/,'')];if(x==='pernas')g.push('quadriceps','posterior','gluteos','panturrilha');else if(x)g.push(x);else if(erros.length<50)erros.push(`Linha ${n}: grupo "${p.slice(0,20)}" não reconhecido (ignorado).`)}
+      const ch=[k,v(c,'ini'),v(c,'fim'),v(c,'tipo'),g.join(),v(c,'nome')].join('|');
+      let t=ses[ch];if(!t){t=ses[ch]={ini:v(c,'ini'),fim:v(c,'fim'),min:v(c,'min'),tipo:TP[T.nz(v(c,'tipo'))]||(v(c,'tipo')?T.tipoDe(v(c,'tipo')):undefined),g,nome:v(c,'nome'),it:[]};(dias[k]=dias[k]||[]).push(t)}
+      if(v(c,'n'))t.it.push({n:v(c,'n'),s:v(c,'s'),r:v(c,'r'),kg:v(c,'kg').replace(/\s|kg/gi,'')})}
+    const out={};for(const k in dias){const tr=T.limpaTr(dias[k]);if(tr)out[k]={tr}}
+    const validos=Object.keys(out).length;if(!validos)return{erro:'Nenhum treino válido encontrado.',erros};
+    return{tipo:'treinos',dias:out,validos,ignorados:ign,erros}},
   /* aplica a prévia: "juntar" mantém o que já existe e completa/atualiza os dias importados */
-  aplica(an,modo){if(modo==='substituir'){const base=an.tipo==='json'?an.dados:{...migra(DADOS),dias:{}};if(an.tipo!=='json')base.dias=an.dias;S.substitui(base);return}
-    const nd=migra(DADOS);for(const k in an.dias)nd.dias[k]=nd.dias[k]?{...nd.dias[k],...an.dias[k]}:an.dias[k];
+  aplica(an,modo){if(an.tipo==='treinos')modo='juntar';if(modo==='substituir'){const base=an.tipo==='json'?an.dados:{...migra(DADOS),dias:{}};if(an.tipo!=='json')base.dias=an.dias;S.substitui(base);return}
+    const nd=migra(DADOS),det=tr=>(tr||[]).some(t=>t.g||t.it||t.ini);
+    for(const k in an.dias){const a=nd.dias[k],b=an.dias[k];
+      if(!a){nd.dias[k]=b;continue}
+      const m={...a,...b};
+      /* a planilha geral só tem os minutos: não troca um treino detalhado por um simples */
+      if(an.tipo==='csv'&&det(a.tr))m.tr=a.tr;
+      nd.dias[k]=m}
     if(an.tipo==='json'){const p=an.dados.perfil,m=an.dados.metas;if(!nd.perfil.altura&&p.altura)nd.perfil=p;if(!nd.metas.peso&&m.peso)nd.metas=m}
     S.substitui(nd)},
   baixa(nome,conteudo,tipo){const b=new Blob([conteudo],{type:tipo+';charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}

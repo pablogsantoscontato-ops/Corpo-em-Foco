@@ -142,7 +142,7 @@ function bot(html,ms=650){const g=gen;busy++;q=q.then(async()=>{if(g!==gen)retur
   await wait(ms);if(g===gen){d.className='m b';d.innerHTML=html;down()}else d.remove()}).catch(e=>console.error(e)).finally(()=>{busy--});return q}
 function chips(list){const g=gen;q=q.then(()=>{if(g!==gen)return;$('qr').innerHTML=list.map(c=>`<button class="chip" type="button">${esc(c)}</button>`).join('');down()})}
 $('qr').onclick=e=>{const b=e.target.closest('.chip');if(b)say(b.textContent)};
-const MENU=()=>S.last?['Meu resultado','Calorias por dia','Meu progresso','Bebi 500 ml','Dicas']:['Calcular meu IMC','Meu progresso','Bebi 500 ml','O que é IMC?','Dicas'];
+const MENU=()=>S.last?['Meu resultado','Calorias por dia','Meu progresso','O que treino hoje?','Bebi 500 ml']:['Calcular meu IMC','Meu progresso','O que treino hoje?','Bebi 500 ml','Dicas'];
 const hello=()=>{const h=new Date().getHours();return h>=5&&h<12?'Bom dia!':h>=12&&h<18?'Boa tarde!':'Boa noite!'};
 function start(){gen++;q=Promise.resolve();M.innerHTML='';$('qr').innerHTML='';S.pw=null;$('in').value='';cnt();
   bot(`${hello()} Eu sou a <b>Nina</b>, assistente do Corpo em Foco.`);
@@ -202,6 +202,22 @@ function acao(s){const C=window.CF;if(!C||!C.S)return false;const t=s.replace(/(
     else if(/\bum copo\b|\bcopo\b/.test(t))ml=250;
     ml=Math.round(ml);if(!(ml>0&&ml<=10000)){bot('Não entendi a quantidade. Tente assim: <b>bebi 500 ml</b> ou <b>bebi 2 copos</b>.');return true}
     return pede({tipo:'agua',k,v:ml,txt:`Somar <b>${fm(ml)} ml</b> de água ao dia de <b>${quando}</b>?`})}
+  /* academia: "treinei peito e triceps das 7 as 8:30", "fui na academia das 18h as 19h30, costas e biceps" */
+  const T=C.T,GW={peito:['peito'],costas:['costas'],ombro:['ombros'],biceps:['biceps'],triceps:['triceps'],antebraco:['antebraco'],abdomen:['abdomen'],abdominal:['abdomen'],abs:['abdomen'],perna:['quadriceps','posterior','gluteos','panturrilha'],quadriceps:['quadriceps'],posterior:['posterior'],gluteo:['gluteos'],panturrilha:['panturrilha'],cardio:['cardio'],superiores:['peito','costas','ombros','biceps','triceps'],inferiores:['quadriceps','posterior','gluteos','panturrilha']};
+  if(/comecar (o )?treino sugerido/.test(t)){const g=S.trS||((C.T.sugestao(C.D.hoje())||{}).g);bot('Abrindo o treino com esses grupos já marcados. É só anotar os exercícios!',400);q=q.then(()=>wait(500)).then(()=>{closeChat();C.treino(C.D.hoje(),null,g?{g,tipo:'musc'}:null)});return true}
+  if(/(o que|qual|que) (eu )?(treino|devo treinar|treinar)|sugere? (um )?treino|sugestao de treino|treino de hoje\??$/.test(t)){sugTreino(/amanha/.test(t));return true}
+  if(/^(meus treinos|treinos da semana|como estao (meus )?treinos|ultimo treino)/.test(t)){meusTreinos();return true}
+  if(/anotar (os )?exercicios|abrir (o )?treino/.test(t)){const u=S.trU;if(!u){bot('Ainda não tenho um treino aberto. Diga, por exemplo: <b>treinei peito das 7 às 8h</b>.');return true}
+    bot('Abrindo o treino para você anotar os exercícios.',400);q=q.then(()=>wait(500)).then(()=>{closeChat();C.treino(u.k,u.i)});return true}
+  if(/(treinei|malhei|academia|treino de|fiz (treino|musculacao)|musculacao)/.test(t)){
+    let g=[];for(const w in GW)if(new RegExp('\\b'+w+'s?\\b').test(t))g.push(...GW[w]);if(/corpo (todo|inteiro)|full ?body/.test(t))g.push('peito','costas','ombros','quadriceps','posterior','abdomen');g=[...new Set(g)];
+    const hr=t.match(/\bd?[ae]s?\s*(\d{1,2})(?:\s*[h:]\s*(\d{2}))?\s*h?\s*(?:as|a|ate)\s*(\d{1,2})(?:\s*[h:]\s*(\d{2}))?/);
+    let ini='',fim='',min=null;if(hr&&+hr[1]<24&&+hr[3]<24){ini=String(hr[1]).padStart(2,'0')+':'+(hr[2]||'00');fim=String(hr[3]).padStart(2,'0')+':'+(hr[4]||'00')}
+    else if((m=t.match(/(\d+(?:\.\d+)?)\s*(h|horas?|hr)\s*(?:e\s*)?(\d{1,2})?\s*(min|minutos?)?|(\d+)\s*(min|minutos?)\b/)))min=m[5]?+m[5]:Math.round(+m[1]*60+(m[3]?+m[3]:0));
+    if(g.length||ini){const tr=T.limpaTr([{ini,fim,min,g,tipo:g.length&&g.every(x=>x==='cardio')?'cardio':'musc'}]);
+      if(!tr){bot('Não entendi o horário. Tente: <b>treinei peito das 7 às 8h30</b>.');return true}const x=tr[0];
+      return pede({tipo:'tr',k,t:x,txt:`Registrar treino${x.g?' de <b>'+T.gruposTxt(x.g)+'</b>':''}${x.ini&&x.fim?` das <b>${x.ini}</b> às <b>${x.fim}</b>`:''}${x.min?' ('+T.durTxt(x.min)+')':''} em <b>${quando}</b>?`})}
+    if(/(treinei|malhei|fui (na|pra|para a) academia)/.test(t)&&!/\d/.test(t)){bot('Boa! Me conta o que treinou e o horário, assim: <b>treinei costas e bíceps das 18h às 19h</b>. Também dá para anotar exercícios, séries e cargas na página Registrar.');chips(['O que treino hoje?','Abrir o painel']);return true}}
   const EX={caminhei:'Caminhada',corri:'Corrida',pedalei:'Bicicleta',nadei:'Natação',malhei:'Musculação',treinei:'Treino',dancei:'Dança',alonguei:'Alongamento'};
   const vb=t.match(/\b(fiz|treinei|caminhei|corri|pedalei|nadei|malhei|dancei|pratiquei|alonguei)\b/);
   if(vb&&(m=t.match(/(\d+(?:\.\d+)?)\s*(h|horas?|hr)\s*(?:e\s*)?(\d{1,2})?\s*(min|minutos?)?|(\d+)\s*(min|minutos?)\b/))){
@@ -213,13 +229,28 @@ function acao(s){const C=window.CF;if(!C||!C.S)return false;const t=s.replace(/(
   return false}
 function pede(a){S.act=a;bot(a.txt);chips(['Sim, registrar','Não']);return true}
 function fazAcao(a){const C=window.CF,dia={...(C.S.dia(a.k)||{})};
-  if(a.tipo==='peso')dia.peso=a.v;else if(a.tipo==='agua')dia.agua=(dia.agua||0)+a.v;else{dia.ex=(dia.ex||0)+a.v;if(a.ex&&!dia.exTipo)dia.exTipo=a.ex}
+  if(a.tipo==='peso')dia.peso=a.v;else if(a.tipo==='agua')dia.agua=(dia.agua||0)+a.v;
+  else{const t=a.tipo==='tr'?a.t:{min:a.v,nome:a.ex,tipo:C.T.tipoDe(a.ex)};dia.tr=[...(dia.tr||[]),t]}
   const r=C.S.setDia(a.k,dia);S.undo={k:a.k,antes:r.antes};
   const d=C.S.dia(a.k)||{},meta=C.S.metaAgua();
   bot(a.tipo==='peso'?`Pronto! Peso de <b>${fm(a.v,1)} kg</b> registrado.`+(C.S.d.perfil.altura?` Seu IMC fica em <b>${fm(C.S.imc(a.v),1)}</b>.`:'')
     :a.tipo==='agua'?`Anotado! Você está com <b>${fm(d.agua)} ml</b> no dia, ${Math.round(d.agua/meta*100)}% da meta de ${fm(meta)} ml.`
+    :a.tipo==='tr'?`Treino salvo! São <b>${(d.tr||[]).length}</b> ${(d.tr||[]).length===1?'treino':'treinos'} no dia. Quer anotar os exercícios, séries e cargas?`
     :`Boa! São <b>${d.ex} min</b> de exercício no dia.`);
+  if(a.tipo==='tr'){const tr=d.tr||[];S.trU={k:a.k,i:tr.findIndex(x=>JSON.stringify(x)===JSON.stringify(a.t))};if(S.trU.i<0)S.trU.i=tr.length-1;chips(['Anotar exercícios','Desfazer','O que treino amanhã?']);return}
   chips(['Desfazer','Meu progresso','Abrir o painel'])}
+function sugTreino(am){const C=window.CF,s=C.T.sugestao(am?C.D.add(C.D.hoje(),1):C.D.hoje());
+  if(!s){bot('Ainda não conheço seus treinos. Registre o primeiro (por exemplo: <b>treinei peito e tríceps das 7 às 8h</b>) e eu passo a sugerir o próximo, respeitando o descanso de cada músculo.');chips(['Abrir o painel']);return}
+  if(s.descansar){bot('Você treinou todos os grupos nos últimos 2 dias. Hoje vale um <b>cardio leve, alongamento ou descanso</b>: o músculo cresce na recuperação.');chips(['Meus treinos','Abrir o painel']);return}
+  const u=C.T.ultimoCom(s.g);
+  bot(`Sugiro <b>${s.n}</b>: ${s.dias!=null?`faz <b>${s.dias} dias</b> que você não treina esses músculos`:'você ainda não registrou esse treino'}.`+(u&&u.t.it?` Da última vez (${C.D.dm(u.k)}) você fez: ${u.t.it.slice(0,5).map(x=>esc(x.n)+(x.kg!=null?' '+C.T.fmtKg(x.kg)+' kg':'')).join(', ')}${u.t.it.length>5?'…':''}.`:''));
+  S.trS=s.g;chips(am?['Meus treinos','Abrir o painel']:['Começar treino sugerido','Meus treinos'])}
+function meusTreinos(){const C=window.CF,D=C.D,T=C.T,h=D.hoje(),l=C.S.entre(D.semIni(h),h),n=l.reduce((a,r)=>a+(r.tr?r.tr.length:0),0),mt=C.S.d.metas.trSemana;
+  let u=null;const ks=C.S.chaves();for(let i=ks.length-1;i>=0&&!u;i--){const tr=C.S.dia(ks[i]).tr;if(tr)u={k:ks[i],t:tr[tr.length-1]}}
+  if(!u){bot('Você ainda não registrou treinos. Diga <b>treinei pernas das 18h às 19h</b> ou abra Registrar para anotar exercícios e cargas.');return}
+  const g=[...new Set(l.flatMap(r=>(r.tr||[]).flatMap(t=>t.g||[])))];
+  bot(`Nesta semana: <b>${n} ${n===1?'treino':'treinos'}</b>${mt?' de '+mt+' da meta':''}${g.length?', trabalhando '+T.gruposTxt(g).toLowerCase().split(' + ').join(', ').replace(/, ([^,]*)$/,' e $1'):''}. Último treino: <b>${esc(T.titulo(u.t))}</b> (${D.rel(u.k)}${u.t.ini?', '+T.horaTxt(u.t):''}).`);
+  chips(['O que treino hoje?','Ver gráficos'])}
 function progresso(){const C=window.CF,D=C.D,h=D.hoje(),ks=C.S.chaves();
   if(!ks.length){bot('Você ainda não tem registros. Que tal começar? Diga <b>hoje pesei 70 kg</b> ou abra a página Registrar.');chips(['Abrir o painel','Calcular meu IMC']);return}
   const p=C.S.ultimo('peso'),p7=p&&C.S.ultimo('peso',D.add(p.k,-7)),hj=C.S.dia(h)||{},meta=C.S.metaAgua();

@@ -135,8 +135,7 @@
         <div class="f"><label for="rPeso">Peso</label><div class="inp"><input id="rPeso" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="70,5"><span>kg</span></div><div class="err" id="e-rPeso"></div></div>
         <div class="f"><label for="rCint">Cintura <small class="op">(opcional)</small></label><div class="inp"><input id="rCint" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="80"><span>cm</span></div><div class="err" id="e-rCint"></div></div>
         <div class="f"><label for="rAgua">Água</label><div class="inp"><input id="rAgua" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="2000"><span>ml</span></div><div class="qadd" data-for="rAgua"><button type="button" data-n="250">+250</button><button type="button" data-n="500">+500</button><button type="button" data-n="1000">+1 L</button></div><div class="err" id="e-rAgua"></div></div>
-        <div class="f"><label for="rEx">Exercício</label><div class="inp"><input id="rEx" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="30"><span>min</span></div><div class="qadd" data-for="rEx"><button type="button" data-n="15">+15</button><button type="button" data-n="30">+30</button><button type="button" data-n="60">+60</button></div><div class="err" id="e-rEx"></div></div>
-        <div class="f full"><label for="rTipo">Tipo de exercício <small class="op">(opcional)</small></label><input id="rTipo" class="txt" list="tipos" maxlength="40" autocomplete="off" placeholder="Caminhada, musculação…"><datalist id="tipos"><option value="Caminhada"><option value="Corrida"><option value="Musculação"><option value="Bicicleta"><option value="Natação"><option value="Dança"><option value="Yoga"><option value="Futebol"><option value="Funcional"><option value="Alongamento"></datalist></div>
+        <div class="f full tr-f0"><div class="tr-hd"><span class="lab">Treinos e exercícios</span><button class="btn pri sm" id="rTrAdd" type="button">+ Adicionar treino</button></div><div class="tr-list" id="rTr"></div><small class="op">Cada treino é salvo na hora. Dá para ter mais de um no mesmo dia.</small></div>
         <div class="f full"><span class="lab" id="rRefL">Refeições</span><div class="meals" id="rRef" role="group" aria-labelledby="rRefL"></div></div>
         <div class="f full"><span class="lab" id="rDispL">Disposição do dia</span><div class="disp" id="rDisp" role="group" aria-labelledby="rDispL"></div></div>
         <div class="f full"><label for="rNota">Observação <small class="op">(opcional)</small></label><textarea id="rNota" class="txt" maxlength="500" rows="3" placeholder="Como você se sentiu, o que comeu de diferente…"></textarea><small class="cnt2" id="rNotaC">0/500</small></div>
@@ -171,7 +170,7 @@
   <div class="card cal-bar">
     <div class="seg2" id="cModo" role="group" aria-label="Visualização"><button type="button" data-m="mes" aria-pressed="true">Mês</button><button type="button" data-m="ano" aria-pressed="false">Ano</button></div>
     <div class="cal-nav"><button class="ic" id="cPrev" type="button" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><select id="cMes" aria-label="Mês"></select><select id="cAno" aria-label="Ano"></select><button class="ic" id="cNext" type="button" aria-label="Próximo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button class="mini" id="cHoje" type="button">Hoje</button></div>
-    <label class="cal-met"><span>Colorir por</span><select id="cMet"><option value="reg">Dias registrados</option><option value="agua">Água (meta diária)</option><option value="ex">Exercício</option><option value="disp">Disposição</option><option value="peso">Peso registrado</option></select></label>
+    <label class="cal-met"><span>Colorir por</span><select id="cMet"><option value="reg">Dias registrados</option><option value="agua">Água (meta diária)</option><option value="ex">Treino (minutos)</option><option value="gr">Grupos musculares</option><option value="disp">Disposição</option><option value="peso">Peso registrado</option></select></label>
   </div>
   <div class="cal-wrap"><div class="card" id="cView"></div><div class="card cal-side" id="cDia"></div></div>
 </section>
@@ -196,6 +195,7 @@
         <div class="f"><label for="mPData">Até quando <small class="op">(opcional)</small></label><input type="date" id="mPData" class="dt"></div>
         <div class="f"><label for="mAgua">Água por dia</label><div class="inp"><input id="mAgua" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="automático"><span>ml</span></div><div class="err" id="e-mAgua"></div></div>
         <div class="f"><label for="mEx">Exercício por semana</label><div class="inp"><input id="mEx" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="150"><span>min</span></div><div class="err" id="e-mEx"></div></div>
+        <div class="f"><label for="mTr">Treinos por semana <small class="op">(opcional)</small></label><div class="inp"><input id="mTr" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="3"><span>treinos</span></div><div class="err" id="e-mTr"></div></div>
         <div class="f"><label for="mRef">Refeições por dia <small class="op">(opcional)</small></label><div class="inp"><input id="mRef" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="4"><span>ref.</span></div><div class="err" id="e-mRef"></div></div>
       </div>
       <p class="prev" id="mPrev"></p>
@@ -205,7 +205,7 @@
       <h2>Como as metas funcionam</h2>
       <ul class="fml">
         <li><b>Água</b>: se você deixar em branco, usamos 35 ml por kg do seu último peso.</li>
-        <li><b>Exercício</b>: a OMS recomenda pelo menos 150 minutos por semana de atividade moderada.</li>
+        <li><b>Exercício</b>: a OMS recomenda pelo menos 150 minutos por semana de atividade moderada, e fortalecimento muscular em 2 ou mais dias.</li>
         <li><b>Peso</b>: mudanças de 0,5 a 1 kg por semana costumam ser mais seguras e duradouras.</li>
         <li>Metas são guias, não cobranças. Ajuste quando quiser.</li>
       </ul>
@@ -222,14 +222,14 @@
       <label class="sw"><input type="checkbox" id="cf3d"><span class="sw-t"></span><span><b>Animações 3D</b><small>Desligue em aparelhos mais simples ou se preferir menos movimento.</small></span></label>
     </div>
     <div class="card"><h2>Seus dados</h2><div id="cfInfo" class="cf-info"></div>
-      <div class="cf-btns"><button class="btn pri" id="cfJson" type="button">Baixar cópia de segurança (.json)</button><button class="btn ghost" id="cfCsv" type="button">Baixar planilha (.csv)</button></div>
-      <p class="sub sm-t">A cópia (.json) guarda tudo: dias, perfil e metas. A planilha abre no Excel e no Google Planilhas.</p>
+      <div class="cf-btns"><button class="btn pri" id="cfJson" type="button">Baixar cópia de segurança (.json)</button><button class="btn ghost" id="cfCsv" type="button">Baixar planilha (.csv)</button><button class="btn ghost" id="cfCsvT" type="button">Planilha de treinos (.csv)</button></div>
+      <p class="sub sm-t">A cópia (.json) guarda tudo: dias, perfil e metas. As planilhas abrem no Excel e no Google Planilhas; a de treinos tem uma linha por exercício, com séries, repetições e carga.</p>
     </div>
     <div class="card wide2"><h2>Restaurar ou importar</h2>
-      <p class="sub">Use uma cópia (.json) deste site ou uma planilha (.csv) com as colunas <code>data</code>, <code>peso_kg</code>, <code>agua_ml</code>, <code>exercicio_min</code>… Você vê uma prévia antes de importar.</p>
+      <p class="sub">Use uma cópia (.json) deste site ou uma planilha (.csv) com as colunas <code>data</code>, <code>peso_kg</code>, <code>agua_ml</code>, <code>exercicio_min</code>…, ou uma planilha de treinos com <code>exercicio</code>, <code>series</code>, <code>repeticoes</code> e <code>carga_kg</code>. Você vê uma prévia antes de importar.</p>
       <label class="drop" id="cfDrop"><input type="file" id="cfFile" accept=".json,.csv,.txt,.tsv,application/json,text/csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><b>Escolher arquivo</b><span>ou arraste aqui</span></label>
       <div id="cfPrev"></div>
-      <button class="mini" id="cfModelo" type="button">Baixar modelo de planilha</button>
+      <div class="cf-btns"><button class="mini" id="cfModelo" type="button">Baixar modelo de planilha</button><button class="mini" id="cfModeloT" type="button">Modelo da planilha de treinos</button></div>
     </div>
     <div class="card wide2 danger-zone"><h2>Apagar dados</h2><p class="sub">Remove todos os registros, perfil e metas deste navegador. Baixe uma cópia antes, se quiser guardar.</p><button class="btn danger" id="cfApaga" type="button">Apagar todos os meus dados</button></div>
   </div>
@@ -267,7 +267,7 @@
     <p class="lead rv" style="--i:2">Um jeito simples e acolhedor de entender alguns números do seu corpo, sem julgamento e sem substituir quem cuida da sua saúde.</p>
   </div>
   <div class="about">
-    <div class="card tilt rv wide" data-tilt="4"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 4 12 3-8 1.5 2H22"/></svg></div><h2>O que o site faz</h2><p class="sub">Com sexo, idade, altura, peso, nível de atividade e refeições por dia, o site calcula seu IMC, a faixa de peso saudável para a sua altura, o metabolismo basal, o gasto diário de calorias, a água recomendada e as calorias por refeição.</p><p class="sub">Você também pode registrar seu dia a dia (peso, água, exercício, refeições, cintura e disposição), acompanhar metas, ver gráficos de 7 dias a muitos anos, navegar por um calendário de até 30 anos e importar ou exportar seus dados. Tem ainda dicas, perguntas frequentes e a Nina, uma assistente que explica seu resultado, tira dúvidas e registra pelo chat.</p></div>
+    <div class="card tilt rv wide" data-tilt="4"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 4 12 3-8 1.5 2H22"/></svg></div><h2>O que o site faz</h2><p class="sub">Com sexo, idade, altura, peso, nível de atividade e refeições por dia, o site calcula seu IMC, a faixa de peso saudável para a sua altura, o metabolismo basal, o gasto diário de calorias, a água recomendada e as calorias por refeição.</p><p class="sub">Você também pode registrar seu dia a dia (peso, água, treinos da academia com horário, grupos musculares, séries e cargas, refeições, cintura e disposição), acompanhar metas, ver gráficos de 7 dias a muitos anos, navegar por um calendário de até 30 anos e importar ou exportar seus dados. Tem ainda dicas, perguntas frequentes e a Nina, uma assistente que explica seu resultado, tira dúvidas e registra pelo chat.</p></div>
     <div class="card tilt rv" data-tilt="5" style="--i:1"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><h2>Privacidade</h2><p class="sub">Tudo é calculado e guardado só no seu navegador. Nada é enviado para servidores, e uma política de segurança bloqueia scripts de fora e envio de dados. Para levar seus registros a outro aparelho, use a cópia de segurança.</p></div>
     <div class="card tilt rv" data-tilt="5" style="--i:2"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 12h8M8 16h5"/></svg></div><h2>Como calculamos</h2><ul class="fml"><li><b>IMC</b>: <code>peso ÷ altura²</code></li><li><b>Metabolismo basal</b>: fórmula de Mifflin-St Jeor</li><li><b>Gasto diário</b>: <code>basal × atividade</code></li><li><b>Água</b>: <code>35 ml × peso</code></li></ul></div>
     <div class="card tilt rv" data-tilt="5" style="--i:3"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6.4 5.3 5.3 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg></div><h2>Com responsabilidade</h2><p class="sub">Os números são referências gerais. Eles não medem saúde sozinhos e não substituem a avaliação de um médico ou nutricionista.</p></div>
@@ -329,9 +329,37 @@
   <div class="modal-bg" data-no></div>
   <div class="card dlg-box"><h2 id="dlgT"></h2><p class="sub" id="dlgX"></p><div class="dlg-act"><button class="btn ghost" type="button" data-no>Cancelar</button><button class="btn pri" type="button" id="dlgOk">Confirmar</button></div></div>
 </div>
+<div class="modal" id="trM" hidden role="dialog" aria-modal="true" aria-labelledby="trT">
+  <div class="modal-bg" data-trno></div>
+  <div class="card tr-box">
+    <div class="tr-top"><div><h2 id="trT">Novo treino</h2><p class="sub" id="trSub"></p></div><button class="ic" type="button" data-trno aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="tr-body">
+      <div id="trSug"></div>
+      <div class="f"><span class="lab" id="trTipoL">Tipo</span><div class="chips-s" id="trTipo" role="group" aria-labelledby="trTipoL"></div></div>
+      <div class="tr-hr">
+        <div class="f"><label for="trIni">Início</label><input type="time" id="trIni" class="dt"></div>
+        <div class="f"><label for="trFim">Fim</label><input type="time" id="trFim" class="dt"></div>
+        <div class="f"><label for="trMin">Duração</label><div class="inp"><input id="trMin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="60"><span>min</span></div></div>
+      </div>
+      <p class="tr-note" id="trDur"></p>
+      <div class="f"><span class="lab" id="trGrL">Grupos musculares <small class="op">(marque quantos quiser)</small></span>
+        <div class="tr-div" id="trDiv"></div>
+        <div class="tr-gr" id="trGr" role="group" aria-labelledby="trGrL"></div>
+        <p class="tr-note warn" id="trAv"></p></div>
+      <div class="f"><span class="lab">Exercícios <small class="op">(opcional)</small></span>
+        <div class="tr-it" id="trIt"></div>
+        <div class="tr-ss" id="trSS"></div>
+        <button class="mini" type="button" id="trAdd">+ Adicionar exercício</button></div>
+      <div class="f"><label for="trNome">Nome do treino <small class="op">(opcional)</small></label><input id="trNome" class="txt" maxlength="40" autocomplete="off" placeholder="Treino A, corrida no parque…"></div>
+    </div>
+    <div class="tr-foot"><button class="btn danger sm" id="trDel" type="button" hidden>Excluir treino</button><span></span><button class="btn ghost" type="button" data-trno>Cancelar</button><button class="btn pri" type="button" id="trOk">Salvar treino</button></div>
+  </div>
+</div>
+<datalist id="trEx"></datalist>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastT"></span><button type="button" id="toastU" hidden>Desfazer</button></div>
 
 <script src="js/fx.js"></script>
+<script src="js/treino.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/graficos.js"></script>
 <script src="js/app.js"></script>

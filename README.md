@@ -19,14 +19,20 @@ Calcule seu **IMC**, veja a **faixa de peso saudável** para a sua altura, seu *
   - semana, sequência de dias e gráficos de 90 dias, 14 dias e 8 semanas
   - lembrete para baixar a cópia de segurança
 - **Registrar**:
-  - peso, cintura, água, exercício (minutos e tipo), refeições, disposição (1 a 5) e observação, em qualquer dia
+  - peso, cintura, água, treinos, refeições, disposição (1 a 5) e observação, em qualquer dia
   - prévia do IMC do dia
   - editar e excluir com confirmação e botão Desfazer
   - histórico com filtros, busca e "mostrar mais"
+- **Treinos (academia)**:
+  - vários treinos no mesmo dia, cada um com horário de início e fim (a duração sai sozinha) ou só os minutos
+  - tipo (musculação, cardio, funcional, esporte, alongamento) e vários grupos musculares de uma vez, com atalhos como "Peito + Tríceps" e "Pernas"
+  - exercícios com séries, repetições e carga; sugestões de exercícios para os grupos marcados
+  - "Repetir o último treino" com as mesmas cargas, "última vez" e recorde de cada exercício, aviso de novo recorde
+  - sugestão do próximo treino pelo descanso de cada grupo (48 horas) e aviso se o grupo foi treinado ontem
 - **Gráficos**:
   - períodos de 7 dias a 5 anos, "Tudo" ou personalizado
   - agrupamento automático por dia, semana, mês ou ano (no máximo ~120 pontos), então 30 anos de dados abrem sem travar
-  - peso com faixa saudável e meta, IMC, água, exercício, refeições, disposição, cintura e exercício por dia da semana
+  - peso com faixa saudável e meta, IMC, água, exercício, treinos, volume (séries × repetições × carga), grupos musculares, horário dos treinos, evolução de carga por exercício, refeições, disposição, cintura e exercício por dia da semana
   - feitos em SVG, sem biblioteca: se adaptam a qualquer tela e mostram o valor ao passar o mouse, tocar ou usar as setas do teclado
 - **Calendário**:
   - visão de mês ou do ano inteiro, até 30 anos atrás
@@ -38,15 +44,16 @@ Calcule seu **IMC**, veja a **faixa de peso saudável** para a sua altura, seu *
   - progresso com tendência das últimas semanas
 - **Configurações**:
   - tema escuro, claro ou do sistema, e liga/desliga do 3D
-  - cópia de segurança (.json) e planilha (.csv) para Excel e Google Planilhas
+  - cópia de segurança (.json), planilha geral (.csv) e planilha de treinos (.csv, uma linha por exercício) para Excel e Google Planilhas
   - importar arrastando o arquivo, com prévia, validação linha a linha e escolha entre juntar ou substituir
-  - modelo de planilha e apagar tudo
+  - modelos das duas planilhas e apagar tudo
 
 **Outros**
 - **Dicas** em cartões 3D com filtros, **FAQ** com busca, página **Sobre**.
 - **Nina (chat)**:
   - calcula o IMC pela conversa e responde dúvidas
-  - registra no painel ("hoje pesei 70,5 kg", "bebi 2 copos", "caminhei 30 min", "ontem corri 1h"), sempre pedindo confirmação, com Desfazer
+  - registra no painel ("hoje pesei 70,5 kg", "bebi 2 copos", "caminhei 30 min", "treinei peito e tríceps das 7 às 8h30"), sempre pedindo confirmação, com Desfazer
+  - sugere o treino do dia ("o que treino hoje?") e resume a semana ("meus treinos")
   - resume seu progresso e quanto falta para a meta
   - em mensagens de sofrimento, indica o CVV (188)
 - **Visual 3D**: hélice de DNA no fundo, medidor 3D, cartões com inclinação e transições entre páginas. Tem modo leve.
@@ -58,7 +65,8 @@ Calcule seu **IMC**, veja a **faixa de peso saudável** para a sua altura, seu *
 - Os dados têm número de versão e uma função de migração, então cópias antigas continuam abrindo em versões futuras.
 - Cada valor é validado ao ler e ao importar. Se o armazenamento estiver corrompido, o site guarda uma cópia do conteúdo estragado antes de recomeçar.
 - As datas são tratadas no horário local, ao meio-dia, para que horário de verão e anos bissextos não causem erros.
-- Testado com 30 anos de registros diários (10.981 dias): salvar leva cerca de 75 ms e os gráficos cerca de 20 ms.
+- Testado com 30 anos de registros diários (10.981 dias): salvar leva cerca de 75 ms e os gráficos cerca de 20 ms. Dez anos de treinos (5 por semana, 6 exercícios cada) ocupam cerca de 1,2 MB.
+- Registros antigos (versão 1, só minutos e tipo de exercício) viram treinos simples automaticamente.
 
 ## Desempenho
 
@@ -87,6 +95,7 @@ index.html        páginas: calculadora, painel, registrar, gráficos, calendár
 css/style.css     visual, temas e layout responsivo
 js/tema.js        aplica o tema antes de a página aparecer
 js/fx.js          hélice 3D, inclinação dos cartões, revelação ao rolar
+js/treino.js      grupos musculares, exercícios, validação dos treinos, recordes e sugestões
 js/dados.js       datas, armazenamento com versão e migração, importar e exportar
 js/graficos.js    gráficos em SVG (linha e barras) e agrupamento por período
 js/app.js         calculadora, dicas, FAQ, chat da Nina e navegação
