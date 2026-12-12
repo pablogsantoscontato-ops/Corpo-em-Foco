@@ -878,3 +878,25 @@ html.z1 :is(main,footer,.modal,.toast,.fab),html.z2 :is(main,footer,.modal,.toas
 [data-theme=light] .ap-l .up{color:#b7791f}
 @media (max-width:860px){.ap-l{grid-template-columns:repeat(2,minmax(0,1fr))}.ap-y{grid-column:1/-1;flex-direction:row!important;align-items:baseline;gap:10px!important}}
 @media (max-width:400px){.ap-l{padding:10px 11px;gap:10px}.ap-k{font-size:11px}.ap-l b{font-size:15px}}
+.ap-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ap-hd>div{flex:1 1 260px;min-width:0}
+.ap-hd .sub{margin-bottom:0}
+.ap-hd .btn{flex:none}
+.ap-fil{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--bd)}
+.ap-fil .chips-s button{padding:8px 14px;font-size:14px}
+.ap-in{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mu)}
+.ap-in select,.ap-in input{min-height:40px}
+.ap-tt{margin:18px 0 0;font-size:16px}
+.ap-y2 b{font-size:17px!important}
+.vazio-s{margin:0;padding:16px;border-radius:12px;background:var(--card2);color:var(--mu);text-align:center}
+@media (max-width:520px){.ap-hd .btn{width:100%}.ap-in{flex:1 1 100%}}
+
+/* senha forte: regras ao vivo e exemplo */
+.ct-regras{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:13.5px;color:var(--mu)}
+.ct-regras li::before{content:'○';display:inline-block;width:18px;font-weight:800}
+.ct-regras li.ok{color:var(--a1)}
+.ct-regras li.ok::before{content:'✓'}
+.ct-ex{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;font-size:13.5px;color:var(--mu)}
+.ct-ex code{padding:2px 8px;border-radius:7px;background:var(--card2);border:1px solid var(--bd);color:var(--tx);font:600 14px/1.5 ui-monospace,monospace}
+.ct-ex .btn{height:32px;padding:0 10px;font-size:13px}
+@media (max-width:400px){.ct-regras{grid-template-columns:1fr}}

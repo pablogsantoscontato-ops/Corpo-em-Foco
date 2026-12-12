@@ -89,7 +89,7 @@ function traduzirErro(e){const m=String((e&&e.message)||e||'').toLowerCase();
   if(/invalid login credentials/.test(m))return'E-mail ou senha incorretos. Confira e tente de novo.';
   if(/email not confirmed/.test(m))return'Você ainda não confirmou o e-mail. Abra a mensagem que enviamos (veja também a caixa de spam) e toque no link.';
   if(/already registered|already been registered|user already exists/.test(m))return'Esse e-mail já tem conta. Use "Entrar".';
-  if(/password should be at least|password is too short|weak password/.test(m))return'A senha precisa ter pelo menos 6 caracteres.';
+  if(/password should be at least|password is too short|weak password/.test(m))return'Senha fraca. Use 6 caracteres ou mais, com letra, número e um caractere especial (como @ ou #).';
   if(/rate limit|too many|security purposes/.test(m))return'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.';
   if(/invalid email|unable to validate email|email address .* is invalid/.test(m))return'Esse e-mail parece estar escrito errado.';
   if(/signups not allowed|signup.*disabled/.test(m))return'Novos cadastros estão fechados no momento.';

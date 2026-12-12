@@ -13,6 +13,16 @@ const ICO={
 const GOOGLE='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const NOMES={google:'Google',azure:'Microsoft',apple:'Apple',github:'GitHub',facebook:'Facebook',discord:'Discord'};
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/* senha forte (para criar conta e senha nova; o login aceita as senhas antigas) */
+const REGRAS=[[x=>x.length>=6,'6 caracteres ou mais'],[x=>/\p{L}/u.test(x),'Uma letra'],[x=>/\d/.test(x),'Um número'],[x=>/[^\p{L}\d\s]/u.test(x),'Um caractere especial (! @ # $ % & *)']];
+const senhaFalta=x=>{const f=REGRAS.filter(([t])=>!t(x)).map(r=>r[1].toLowerCase().replace(/ \(.*/,''));return f.length?'A senha precisa ter: '+f.join(', ').replace(/, ([^,]*)$/,' e $1')+'.':''};
+function sugerirSenha(){const W=['Sol','Lua','Mar','Rio','Flor','Casa','Verde','Azul','Praia','Serra','Pao','Cafe','Gato','Livro','Vento','Ouro'],S='!@#$%&*?',a=new Uint32Array(4);crypto.getRandomValues(a);
+  return W[a[0]%W.length]+S[a[1]%S.length]+W[a[2]%W.length].toLowerCase()+(10+a[3]%90)}
+const ajudaSenha=id=>`<ul class="ct-regras" id="${id}R" aria-live="polite">${REGRAS.map(r=>`<li>${r[1]}</li>`).join('')}</ul>
+  <div class="ct-ex"><span>Exemplo: <code>Maria@1975</code> ou <code>Sol#Praia24</code></span><button type="button" class="btn ghost" id="${id}Sug">Sugerir uma senha</button></div>`;
+function ligaSenha(id,ver){const i=$(id),R=$(id+'R');const pinta=()=>REGRAS.forEach(([t],n)=>R.children[n].classList.toggle('ok',t(i.value)));i.addEventListener('input',pinta);pinta();
+  $(id+'Sug').onclick=()=>{i.value=sugerirSenha();i.type='text';if(ver){ver.textContent='Esconder';ver.setAttribute('aria-pressed','true')}i.dispatchEvent(new Event('input'));i.focus();
+    if(window.CF&&CF.toast)CF.toast('Senha sugerida. Anote num lugar seguro antes de continuar.')}}
 const box=()=>$('ctBody');
 const params=()=>{const h=location.hash,i=h.indexOf('?');return Object.fromEntries(new URLSearchParams(i<0?'':h.slice(i+1)))};
 let des=null,tTrava=0;
@@ -47,7 +57,7 @@ function telaEntrar(modo){limpa();const s=N.estado,p=ST.d.perfil,n=ST.chaves().l
       <form class="form ct-form" id="ctForm" novalidate>
         ${criar?`<div class="f full"><label for="ctNome">Como podemos te chamar? <small class="op">(opcional)</small></label><input id="ctNome" class="txt" autocomplete="given-name" maxlength="30" value="${esc(p.nome||'')}"></div>${camposPerfil({sexo:p.sexo&&p.nasc?p.sexo:'',nasc:p.nasc})}`:''}
         <div class="f full"><label for="ctEmail">E-mail</label><input id="ctEmail" class="txt" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="seuemail@exemplo.com"></div>
-        <div class="f full"><label for="ctSenha">Senha</label><div class="ct-senha"><input id="ctSenha" class="txt" type="password" autocomplete="${criar?'new-password':'current-password'}" minlength="6" maxlength="72"><button type="button" class="btn ghost sm" id="ctVer" aria-pressed="false">Mostrar</button></div>${criar?'<small class="op">Pelo menos 6 letras ou números.</small>':''}</div>
+        <div class="f full"><label for="ctSenha">Senha</label><div class="ct-senha"><input id="ctSenha" class="txt" type="password" autocomplete="${criar?'new-password':'current-password'}" minlength="6" maxlength="72"><button type="button" class="btn ghost sm" id="ctVer" aria-pressed="false">Mostrar</button></div>${criar?ajudaSenha('ctSenha'):''}</div>
         <p class="ct-erro" id="ctErro" role="alert" hidden></p>
         <button class="btn pri ct-big" type="submit" id="ctOk">${criar?'Criar minha conta':'Entrar'}</button>
         ${criar?'':'<a class="ct-link" id="ctEsq" href="#conta?modo=esqueci">Esqueci minha senha</a>'}
@@ -70,13 +80,14 @@ function telaEntrar(modo){limpa();const s=N.estado,p=ST.d.perfil,n=ST.chaves().l
   ligaSexo();
   const senha=$('ctSenha'),erro=t=>{const x=$('ctErro');x.textContent=t;x.hidden=!t};
   $('ctVer').onclick=e=>{const v=senha.type==='password';senha.type=v?'text':'password';e.currentTarget.textContent=v?'Esconder':'Mostrar';e.currentTarget.setAttribute('aria-pressed',String(v))};
+  if(criar)ligaSenha('ctSenha',$('ctVer'));
   N.provedoresAtivos().then(l=>{const b=$('ctProv');if(!b)return;if(!l.length){b.remove();return}
     b.innerHTML=l.map(p=>`<button type="button" class="btn ghost ct-big ct-prov" data-prov="${esc(p)}">${p==='google'?GOOGLE:ICO.user}<span>Continuar com ${esc(NOMES[p]||p)}</span></button>`).join('')+'<p class="ct-ou"><span>ou com e-mail</span></p>';
     b.querySelectorAll('[data-prov]').forEach(x=>x.onclick=async()=>{x.disabled=true;x.querySelector('span').textContent='Abrindo…';const r=await N.entrarCom(x.dataset.prov);if(!r.ok){erro(r.erro);x.disabled=false;x.querySelector('span').textContent='Continuar com '+(NOMES[x.dataset.prov]||x.dataset.prov)}})});
   $('ctForm').onsubmit=async e=>{e.preventDefault();erro('');
     const email=$('ctEmail').value.trim(),sn=senha.value;
     if(!EMAIL.test(email)){erro('Digite um e-mail válido, como seunome@gmail.com.');$('ctEmail').focus();return}
-    if(sn.length<6){erro('A senha precisa ter pelo menos 6 letras ou números.');senha.focus();return}
+    const fs=criar?senhaFalta(sn):(sn.length<6?'A senha tem pelo menos 6 caracteres. Confira e tente de novo.':'');if(fs){erro(fs);senha.focus();return}
     let pf=null;if(criar){pf=lerPerfil();if(pf.erro){erro(pf.erro);pf.foco&&pf.foco.focus();return}}
     const bt=$('ctOk');bt.disabled=true;bt.textContent=criar?'Criando…':'Entrando…';
     if(!criar){const r=await N.entrarComEmail(email,sn);bt.disabled=false;bt.textContent='Entrar';
@@ -132,11 +143,12 @@ function telaNovaSenha(){limpa();const s=N.estado;cab('Criar senha nova','Escolh
       <a class="btn pri ct-big" href="#conta?modo=esqueci">Pedir um link novo</a><a class="btn ghost ct-big" href="#conta">Voltar para Entrar</a></section>`;
     des=N.assinar(st=>{if(st.usuario)montar()});return}
   box().innerHTML=`<section class="card ct-card"><form class="form ct-form" id="nsForm" novalidate>
-    <div class="f full"><label for="ns1">Senha nova</label><input id="ns1" class="txt" type="password" autocomplete="new-password" minlength="6" maxlength="72"></div>
+    <div class="f full"><label for="ns1">Senha nova</label><input id="ns1" class="txt" type="password" autocomplete="new-password" minlength="6" maxlength="72">${ajudaSenha('ns1')}</div>
     <div class="f full"><label for="ns2">Repita a senha nova</label><input id="ns2" class="txt" type="password" autocomplete="new-password" minlength="6" maxlength="72"></div>
     <p class="ct-erro" id="nsErro" role="alert" hidden></p><button class="btn pri ct-big" type="submit">Salvar senha nova</button></form></section>`;
+  ligaSenha('ns1');$('ns1Sug').addEventListener('click',()=>{$('ns2').value=$('ns1').value;$('ns1').type=$('ns2').type='text'});
   $('nsForm').onsubmit=async e=>{e.preventDefault();const a=$('ns1').value,b=$('ns2').value,er=$('nsErro');
-    const m=a.length<6?'A senha precisa ter pelo menos 6 letras ou números.':a!==b?'As duas senhas estão diferentes.':'';
+    const m=senhaFalta(a)||(a!==b?'As duas senhas estão diferentes.':'');
     if(m){er.textContent=m;er.hidden=false;return}
     const r=await N.trocarSenha(a);if(!r.ok){er.textContent=r.erro;er.hidden=false;return}
     toast('Senha nova salva!');location.hash='#conta'}}

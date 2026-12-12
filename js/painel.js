@@ -361,31 +361,64 @@ function pesoAnosDados(){const A={};
     a.n++;a.s+=p;if(p<a.min)a.min=p;if(p>a.max)a.max=p;a.fim=p;a.fimK=k}
   return Object.values(A).sort((a,b)=>a.y-b.y).map(a=>({...a,med:a.s/a.n}))}
 C.pesoAnos=pesoAnosDados;
-let anosTodos=false;
-function pesoAnos(){const box=$('gAnos'),L=pesoAnosDados();if(!L.length){box.hidden=true;box.innerHTML='';return}
-  const alt=ST.d.perfil.altura,hm=alt?(alt/100)**2:null,h=D.hoje(),yH=+h.slice(0,4);
+/* começa recolhido (tela limpa); a pessoa abre e escolhe: todos os anos, um ano, um mês ou uma data */
+const GA={aberto:store.get('cf-anos-aberto')==='1',modo:'todos',ano:null,mes:null,data:'',todos:false};
+const estat=l=>{if(!l.length)return null;let s=0,mi=l[0].p,ma=l[0].p;for(const x of l){s+=x.p;if(x.p<mi)mi=x.p;if(x.p>ma)ma=x.p}
+  return{n:l.length,med:s/l.length,ini:l[0].p,fim:l[l.length-1].p,iniK:l[0].k,fimK:l[l.length-1].k,min:mi,max:ma}};
+function pesosTodos(){const r=[];for(const k of ST.chaves()){const p=(ST.dia(k)||{}).peso;if(p!=null)r.push({k,p})}return r}
+function pesoAnos(){const box=$('gAnos'),P=pesosTodos();if(!P.length){box.hidden=true;box.innerHTML='';box.dataset.h='';return}
+  const L=pesoAnosDados(),alt=ST.d.perfil.altura,hm=alt?(alt/100)**2:null,h=D.hoje(),yH=+h.slice(0,4),anos=L.map(a=>a.y);
+  if(!anos.includes(GA.ano))GA.ano=anos[anos.length-1];if(GA.mes==null)GA.mes=+h.slice(5,7)-1;if(!D.ok(GA.data))GA.data=h;
   const sinal=v=>Math.abs(v)<.05?'igual':(v>0?'+':'−')+f1(Math.abs(v))+' kg',cls=v=>Math.abs(v)<.05?'eq':v>0?'up':'dn';
   const cat=b=>b<18.5?'abaixo do peso':b<25?'peso normal':b<30?'acima do peso':'obesidade';
   const pri=L[0],ult=L[L.length-1],tot=ult.med-pri.med;
-  let frase;
-  if(L.length===1)frase=`Você tem pesos registrados só em <b>${ult.y}</b>, com média de <b>${f1(ult.med)} kg</b>. Continue registrando: no ano que vem dá para comparar.`;
-  else frase=`De <b>${pri.y}</b> para <b>${ult.y}</b>, seu peso médio ${Math.abs(tot)<.05?'ficou <b>igual</b>':tot<0?`<b>diminuiu ${f1(-tot)} kg</b>`:`<b>aumentou ${f1(tot)} kg</b>`} (de ${f1(pri.med)} para ${f1(ult.med)} kg).`;
-  if(!L.some(a=>a.y===yH))frase+=` Ainda não há peso registrado em <b>${yH}</b>: <a href="#registrar">registre o de hoje</a>.`;
-  const inv=L.slice().reverse(),vis=anosTodos?inv:inv.slice(0,5);
-  const linhas=vis.map((a,i)=>{const ant=inv[i+1],dAno=a.fim-a.ini,dAnt=ant?a.med-ant.med:null,b=hm?a.med/hm:null;
-    return `<div class="ap-l" role="row">
-      <div class="ap-y" role="cell"><b>${a.y}</b>${a.y===yH?'<small>este ano</small>':''}</div>
-      <div role="cell"><span class="ap-k">Peso médio</span><b class="ap-v">${f1(a.med)} kg</b>${b?`<small>IMC ${f1(b)} · ${cat(b)}</small>`:''}</div>
-      <div role="cell"><span class="ap-k">Começo → fim do ano</span><b>${f1(a.ini)} → ${f1(a.fim)} kg</b><small>${a.n>1?`<span class="${cls(dAno)}">${sinal(dAno)}</span> no ano`:'uma pesagem só'}</small></div>
-      <div role="cell"><span class="ap-k">Menor e maior</span><b>${f1(a.min)} a ${f1(a.max)} kg</b><small>${f0(a.n)} ${a.n===1?'pesagem':'pesagens'}</small></div>
-      <div role="cell"><span class="ap-k">Comparado ${ant?'a '+ant.y:'ao ano anterior'}</span>${dAnt==null?'<b class="eq">primeiro ano</b>':`<b class="${cls(dAnt)}">${sinal(dAnt)}</b><small>na média</small>`}</div>
-    </div>`}).join('');
-  const html=`<h2>Seu peso ano a ano</h2><p class="sub">${frase}</p>
-    <div class="ap-t2" role="table" aria-label="Peso de cada ano">${linhas}</div>
-    ${inv.length>5?`<button class="btn ghost sm ap-mais" type="button" id="gAnosMais" aria-expanded="${anosTodos}">${anosTodos?'Mostrar só os últimos 5 anos':`Ver todos os ${inv.length} anos`}</button>`:''}
-    <p class="sub ct-mini">Usa todos os seus registros, não só o período escolhido acima. ${alt?'':'Informe sua altura em <a href="#metas">Metas</a> para ver o IMC de cada ano.'}</p>`;
+  let frase=L.length===1?`Seus pesos são de <b>${ult.y}</b>, com média de <b>${f1(ult.med)} kg</b>. No ano que vem já dá para comparar.`
+    :`De <b>${pri.y}</b> para <b>${ult.y}</b>, seu peso médio ${Math.abs(tot)<.05?'ficou <b>igual</b>':tot<0?`<b>diminuiu ${f1(-tot)} kg</b>`:`<b>aumentou ${f1(tot)} kg</b>`} (de ${f1(pri.med)} para ${f1(ult.med)} kg).`;
+  if(!anos.includes(yH))frase+=` Ainda não há peso de <b>${yH}</b>: <a href="#registrar">registre o de hoje</a>.`;
+  /* uma linha da tabela: rótulo, estatística e comparação com o item anterior */
+  const linha=(rot,sub,st,ant,antRot,grande)=>{const b=hm?st.med/hm:null,dA=ant?st.med-ant.med:null,dI=st.fim-st.ini;
+    return `<div class="ap-l" role="row"><div class="ap-y${grande?'':' ap-y2'}" role="cell"><b>${rot}</b>${sub?`<small>${sub}</small>`:''}</div>
+      <div role="cell"><span class="ap-k">${st.n>1?'Peso médio':'Peso'}</span><b>${f1(st.med)} kg</b>${b?`<small>IMC ${f1(b)} · ${cat(b)}</small>`:''}</div>
+      <div role="cell"><span class="ap-k">Começo → fim</span>${st.n>1?`<b>${f1(st.ini)} → ${f1(st.fim)} kg</b><small><span class="${cls(dI)}">${sinal(dI)}</span> no período</small>`:`<b>${f1(st.ini)} kg</b><small>em ${D.curta(st.iniK)}</small>`}</div>
+      <div role="cell"><span class="ap-k">Menor e maior</span><b>${f1(st.min)} a ${f1(st.max)} kg</b><small>${f0(st.n)} ${st.n===1?'pesagem':'pesagens'}</small></div>
+      <div role="cell"><span class="ap-k">Comparado ${antRot?'a '+antRot:'ao anterior'}</span>${dA==null?'<b class="eq">sem anterior</b>':`<b class="${cls(dA)}">${sinal(dA)}</b><small>${st.n>1||ant.n>1?'na média':'de diferença'}</small>`}</div></div>`};
+  const MS=D.MES.map(cap),porMes=(y,m)=>P.filter(x=>+x.k.slice(0,4)===y&&+x.k.slice(5,7)-1===m);
+  let rows=[],titulo='',mais='';
+  if(GA.modo==='todos'){const inv=L.slice().reverse(),vis=GA.todos?inv:inv.slice(0,5);titulo='Peso de cada ano';
+    rows=vis.map((a,i)=>linha(a.y,a.y===yH?'este ano':'',a,inv[i+1],inv[i+1]&&inv[i+1].y,1));
+    if(inv.length>5)mais=`<button class="btn ghost sm ap-mais" type="button" id="gAnosMais">${GA.todos?'Mostrar só os últimos 5 anos':`Ver todos os ${inv.length} anos`}</button>`}
+  else if(GA.modo==='ano'){const y=GA.ano,a=L.find(x=>x.y===y),pa=L.find(x=>x.y===y-1);titulo=`O ano de ${y}, mês a mês`;
+    rows.push(linha(y,'o ano todo',a,pa,pa&&pa.y,1));let prev=null;const ms=[];
+    for(let m=0;m<12;m++){const st=estat(porMes(y,m));if(st){ms.push(linha(MS[m],'',st,prev,prev&&prev.rot));prev={...st,rot:MS[m].toLowerCase()}}}
+    rows.push(...ms.reverse())}
+  else if(GA.modo==='mes'){const m=GA.mes;titulo=`${MS[m]} de cada ano`;const l=[];
+    for(const y of anos){const st=estat(porMes(y,m));if(st)l.push({y,st})}
+    rows=l.map((x,i)=>linha(x.y,MS[m].toLowerCase(),x.st,l[i-1]&&l[i-1].st,l[i-1]&&MS[m].toLowerCase()+' de '+l[i-1].y,1)).reverse();
+    if(!l.length)rows=[`<p class="vazio-s">Nenhum peso registrado em ${MS[m].toLowerCase()}, em nenhum ano.</p>`]}
+  else{const md=GA.data.slice(5);titulo=`Por volta de ${GA.data.slice(8)}/${GA.data.slice(5,7)} em cada ano`;const l=[];
+    for(const y of anos){const alvo=D.ok(y+'-'+md)?y+'-'+md:y+'-02-28';let best=null,bd=99;
+      for(const x of P){if(+x.k.slice(0,4)!==y)continue;const d=Math.abs(D.diff(alvo,x.k));if(d<bd){bd=d;best=x}}
+      if(best&&bd<=15)l.push({y,st:estat([best]),dist:bd})}
+    rows=l.map((x,i)=>linha(x.y,x.dist?`pesagem mais próxima: ${D.curta(x.st.iniK)}`:'no dia exato',x.st,l[i-1]&&l[i-1].st,l[i-1]&&l[i-1].y,1)).reverse();
+    if(!l.length)rows=['<p class="vazio-s">Nenhum peso registrado perto dessa data (até 15 dias antes ou depois) em nenhum ano.</p>']}
+  if((GA.modo==='mes'||GA.modo==='data')&&rows.length>5){const n=rows.length;if(!GA.todos)rows=rows.slice(0,5);
+    mais=`<button class="btn ghost sm ap-mais" type="button" id="gAnosMais">${GA.todos?'Mostrar só os últimos 5 anos':`Ver todos os ${n} anos`}</button>`}
+  const op=(v,t,sel)=>`<option value="${v}"${sel?' selected':''}>${t}</option>`;
+  const filtro=`<div class="ap-fil"><div class="chips-s" id="gAnosModo" role="group" aria-label="Como comparar">${[['todos','Todos os anos'],['ano','Um ano'],['mes','Um mês'],['data','Uma data']].map(([v,t])=>`<button type="button" data-m="${v}" aria-pressed="${GA.modo===v}">${t}</button>`).join('')}</div>
+    ${GA.modo==='ano'?`<label class="ap-in"><span>Ano</span><select id="gAnosAno">${anos.slice().reverse().map(y=>op(y,y,y===GA.ano)).join('')}</select></label>`:''}
+    ${GA.modo==='mes'?`<label class="ap-in"><span>Mês</span><select id="gAnosMes">${MS.map((n,i)=>op(i,n,i===GA.mes)).join('')}</select></label>`:''}
+    ${GA.modo==='data'?`<label class="ap-in"><span>Data</span><input type="date" class="dt" id="gAnosData" value="${GA.data}" min="${D.INICIO}" max="${h}"></label>`:''}</div>`;
+  const corpo=GA.aberto?`${filtro}<h3 class="ap-tt">${titulo}</h3><div class="ap-t2" role="table" aria-label="${titulo}">${rows.join('')}</div>${mais}
+    <p class="sub ct-mini">Usa todos os seus registros, não só o período escolhido acima.${alt?'':' Informe sua altura em <a href="#metas">Metas</a> para ver o IMC.'}</p>`:'';
+  const html=`<div class="ap-hd"><div><h2>Seu peso ano a ano</h2><p class="sub">${frase}</p></div><button class="btn ${GA.aberto?'ghost':'pri'} sm" type="button" id="gAnosAbre" aria-expanded="${GA.aberto}">${GA.aberto?'Fechar':'Comparar meu peso'}</button></div>${corpo}`;
   if(box.dataset.h!==html){box.innerHTML=html;box.dataset.h=html}box.hidden=false;
-  const m=$('gAnosMais');if(m)m.onclick=()=>{anosTodos=!anosTodos;pesoAnos();if(!anosTodos)box.scrollIntoView({block:'start'})}}
+  $('gAnosAbre').onclick=()=>{GA.aberto=!GA.aberto;store.set('cf-anos-aberto',GA.aberto?'1':'0');pesoAnos()};
+  if(!GA.aberto)return;
+  $('gAnosModo').onclick=e=>{const b=e.target.closest('[data-m]');if(b){GA.modo=b.dataset.m;GA.todos=false;pesoAnos()}};
+  const m=$('gAnosMais');if(m)m.onclick=()=>{GA.todos=!GA.todos;pesoAnos();if(!GA.todos)box.scrollIntoView({block:'start'})};
+  const ya=$('gAnosAno');if(ya)ya.onchange=()=>{GA.ano=+ya.value;pesoAnos()};
+  const me=$('gAnosMes');if(me)me.onchange=()=>{GA.mes=+me.value;pesoAnos()};
+  const dt=$('gAnosData');if(dt)dt.onchange=()=>{if(D.ok(dt.value)){GA.data=dt.value;pesoAnos()}}}
 
 /* gráficos da academia: grupos musculares, horário e evolução de carga */
 function academiaG(box,l,de,ate){const add=(h,wide)=>{const c=document.createElement('div');c.className='card ch-card'+(wide?' wide':'');c.innerHTML=h;box.appendChild(c);return c};

@@ -309,7 +309,7 @@ const SITE=[
  [/apagar (tudo|meus dados|os dados)|excluir (meus )?dados|zerar/,'Em <b>Configurações</b>, no fim da página, tem <b>Apagar todos os meus dados</b>. Com conta, apaga também na conta, em todos os aparelhos. Para apagar só um dia, abra o dia no <b>Calendário</b> ou em <b>Registrar</b>.',[]],
  [/(excluir|apagar|deletar) (a |minha )?conta/,'Em <b>Minha conta</b>, no fim, tem <b>Excluir minha conta</b>. Ela apaga a conta e todos os registros, em todos os aparelhos. Não dá para desfazer.',['Minha conta']],
  [/(sair|deslogar) (da )?conta|como (eu )?saio/,'Em <b>Minha conta</b>, toque em <b>Sair da conta</b>. Seus registros continuam salvos na conta para quando você entrar de novo.',['Minha conta']],
- [/(criar|fazer|abrir) (uma )?conta|cadastr|como (eu )?entro|fazer login|logar/,'Toque em <b>Entrar</b>, no topo, e depois em <b>Criar conta</b>. Precisa de e-mail, uma senha de 6 letras ou números, sexo e data de nascimento. É grátis, e seus registros ficam salvos em qualquer aparelho.',['Criar conta']],
+ [/(criar|fazer|abrir) (uma )?conta|cadastr|como (eu )?entro|fazer login|logar/,'Toque em <b>Entrar</b>, no topo, e depois em <b>Criar conta</b>. Precisa de e-mail, uma senha com 6 caracteres ou mais (letra, número e um especial, como <b>Maria@1975</b>), sexo e data de nascimento. É grátis, e seus registros ficam salvos em qualquer aparelho.',['Criar conta']],
  [/sem internet|offline|internet caiu/,'Pode usar sem internet! O que você registrar fica guardado no aparelho e vai para a conta sozinho quando a internet voltar.',[]],
  [/meta de agua|quanta agua (eu )?(tenho|preciso)/,'A meta de água usa 35 ml por kg do seu último peso. Você pode trocar em <b>Metas e perfil</b>.',['Abrir metas']]];
 function reply(s){
