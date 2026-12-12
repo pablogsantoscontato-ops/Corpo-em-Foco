@@ -7,16 +7,16 @@
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
 <meta name="description" content="Calcule seu IMC, veja a faixa de peso saudável para a sua altura, seu gasto diário de calorias e quanta água beber. Sem julgamento, só informação.">
-<meta name="theme-color" content="#050b0a">
+<meta name="theme-color" content="#0f151c">
 <meta property="og:title" content="Corpo em Foco · IMC, peso saudável e hábitos">
 <meta property="og:description" content="IMC, faixa de peso saudável, calorias e água por dia, com uma assistente que tira suas dúvidas.">
 <title>Corpo em Foco · IMC, peso saudável e hábitos</title>
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700&family=Caveat:wght@600&display=swap" rel="stylesheet" referrerpolicy="no-referrer" crossorigin="anonymous">
-<link rel="stylesheet" href="css/style.css?v=20261211j">
-<script src="js/tema.js?v=20261211j"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet" referrerpolicy="no-referrer" crossorigin="anonymous">
+<link rel="stylesheet" href="css/style.css?v=20261212r">
+<script src="js/tema.js?v=20261212r"></script>
 </head>
 <body>
 <div class="aura" aria-hidden="true"></div>
@@ -67,10 +67,9 @@
 <section class="page" id="p-home" data-title="Corpo em Foco · IMC, peso saudável e hábitos">
   <div class="hero">
     <div class="hero-tx">
-      <p class="eyebrow intro"><i></i>Saúde sem julgamento, só informação</p>
-      <h1 class="intro" style="--i:1">Descubra como está <span class="grad">seu corpo hoje.</span></h1>
-      <p class="lead intro" style="--i:2">Calcule seu IMC, veja a faixa de peso saudável para a sua altura, quantas calorias você gasta por dia e quanta água beber. Ficou com dúvida? A Nina explica.</p>
-      <div class="cta intro" style="--i:3"><button class="btn pri" id="go" type="button">Calcular agora</button><button class="btn ghost" type="button" data-chat>Falar com a Nina</button></div>
+            <h1 class="intro" style="--i:1">Seu corpo em números, sem julgamento.</h1>
+      <p class="lead intro" style="--i:2">IMC, peso saudável para a sua altura, calorias do dia e água. Ficou com dúvida? A Nina explica.</p>
+      <div class="cta intro" style="--i:3"><button class="btn pri" id="go" type="button">Calcular meu IMC</button><button class="btn ghost" type="button" data-chat>Falar com a Nina</button></div>
       <ul class="badges intro" style="--i:4"><li>Conta opcional e grátis</li><li>Salvo em qualquer aparelho</li><li>Resultado na hora</li></ul>
     </div>
     <div class="scene" id="scene" aria-hidden="true">
@@ -91,7 +90,7 @@
   <div class="calc-grid" id="calc">
     <div class="card form-card rv">
       <h2>Seus dados</h2>
-      <p class="sub" style="margin:0">Preencha e toque em <b>Ver meu resultado</b>.</p>
+      <p class="sub" style="margin:0">Preencha e veja o resultado.</p>
       <div class="form" id="form">
         <div class="f full"><span class="lab" id="sexL">Sexo biológico</span><div class="seg" id="sex" role="group" aria-labelledby="sexL"><button type="button" data-v="f" aria-pressed="true">Feminino</button><button type="button" data-v="m" aria-pressed="false">Masculino</button></div></div>
         <div class="f"><label for="age">Idade</label><div class="inp"><input id="age" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="25"><span>anos</span></div><div class="err" id="e-age"></div></div>
@@ -100,7 +99,7 @@
         <div class="f full"><span class="lab" id="actL">Quantos dias por semana você faz exercício?</span><div class="dias-ex" id="act" role="group" aria-labelledby="actL"></div><small class="op dias-ex-t" id="actT"></small></div>
         <div class="f full"><span class="lab" id="mealsL">Refeições por dia</span><div class="meals" id="meals" role="group" aria-labelledby="mealsL"></div></div>
       </div>
-      <div class="go-row"><button class="btn pri" id="calcb" type="button">Ver meu resultado</button><p class="sub">É só digitar os números: a vírgula entra sozinha.</p></div>
+      <div class="go-row"><button class="btn pri" id="calcb" type="button">Ver meu resultado</button><p class="sub">Digite só os números. A vírgula entra sozinha.</p></div>
     </div>
     <div class="card ranges tilt rv" style="--i:1" data-tilt="4">
       <h2>Como ler o IMC (adultos)</h2>
@@ -120,11 +119,11 @@
         <div class="res-act"><button class="btn pri" type="button" id="regPeso">Registrar este peso hoje</button><button class="btn ghost" type="button" id="salvaPerfil">Salvar no meu perfil</button></div>
       </div>
     </div>
-    <h2 class="sec rv">Seus <span class="grad">números</span></h2>
+    <h2 class="sec rv">Seus números</h2>
     <div class="stats c4" id="st"></div>
-    <h2 class="sec rv">O que isso <span class="grad">quer dizer</span></h2>
+    <h2 class="sec rv">O que isso quer dizer</h2>
     <div class="notes" id="notes"></div>
-    <h2 class="sec rv">O que fazer <span class="grad">agora</span></h2>
+    <h2 class="sec rv">O que fazer agora</h2>
     <div class="card passos rv" id="passos"></div>
   </section>
 </section>
@@ -137,7 +136,7 @@
 
 <!-- =================== REGISTRAR =================== -->
 <section class="page" id="p-registrar" data-title="Registrar · Corpo em Foco">
-  <div class="phead"><div><p class="eyebrow"><i></i>Registro diário</p><h1>Registrar o <span class="grad">dia</span></h1><p class="sub">O principal é o <b>peso</b>. O resto é opcional. Para mudar um dia que já passou, troque a data.</p></div></div>
+  <div class="phead"><div><h1>Registrar o dia</h1><p class="sub">Só o <b>peso</b> é importante. O resto é opcional. Para outro dia, troque a data.</p></div></div>
   <div class="reg-grid">
     <div class="card form-card">
       <div class="reg-top"><div class="f"><label for="rData">Data</label><input type="date" id="rData" class="dt"></div><p class="reg-st" id="rStatus"></p></div>
@@ -168,7 +167,7 @@
 
 <!-- =================== GRÁFICOS =================== -->
 <section class="page" id="p-graficos" data-title="Gráficos e estatísticas · Corpo em Foco">
-  <div class="phead"><div><p class="eyebrow"><i></i>Estatísticas</p><h1>Gráficos e <span class="grad">evolução</span></h1><p class="sub">Escolha o período: os gráficos se agrupam sozinhos por dia, semana, mês ou ano.</p></div></div>
+  <div class="phead"><div><h1>Gráficos e evolução</h1><p class="sub">Escolha o período. Os dados se agrupam sozinhos.</p></div></div>
   <div class="card per-card">
     <div class="chips-s" id="gPer"><button type="button" data-d="7">7 dias</button><button type="button" data-d="30" aria-pressed="true">30 dias</button><button type="button" data-d="90">90 dias</button><button type="button" data-d="365">1 ano</button><button type="button" data-d="1825">5 anos</button><button type="button" data-d="0">Tudo</button><button type="button" data-d="c">Personalizado</button></div>
     <div class="per-c" id="gCust" hidden><div class="f"><label for="gDe">De</label><input type="date" id="gDe" class="dt"></div><div class="f"><label for="gAte">Até</label><input type="date" id="gAte" class="dt"></div></div>
@@ -181,7 +180,7 @@
 
 <!-- =================== CALENDÁRIO =================== -->
 <section class="page" id="p-calendario" data-title="Calendário · Corpo em Foco">
-  <div class="phead"><div><p class="eyebrow"><i></i>Calendário</p><h1>Seu <span class="grad">calendário</span></h1><p class="sub">Cada dia ganha uma cor conforme o que você registrou. Volte até 30 anos ou veja o ano inteiro. Toque em um dia para ver e editar.</p></div></div>
+  <div class="phead"><div><h1>Seu calendário</h1><p class="sub">A cor mostra o que você registrou. Toque em um dia para ver ou editar.</p></div></div>
   <div class="card cal-bar">
     <div class="seg2" id="cModo" role="group" aria-label="Visualização"><button type="button" data-m="mes" aria-pressed="true">Mês</button><button type="button" data-m="ano" aria-pressed="false">Ano</button></div>
     <div class="cal-nav"><button class="ic" id="cPrev" type="button" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><select id="cMes" aria-label="Mês"></select><select id="cAno" aria-label="Ano"></select><button class="ic" id="cNext" type="button" aria-label="Próximo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button class="mini" id="cHoje" type="button">Hoje</button></div>
@@ -192,7 +191,7 @@
 
 <!-- =================== METAS =================== -->
 <section class="page" id="p-metas" data-title="Metas e perfil · Corpo em Foco">
-  <div class="phead"><div><p class="eyebrow"><i></i>Metas</p><h1>Metas e <span class="grad">perfil</span></h1><p class="sub">Com seu perfil, o site calcula IMC, água e calorias sozinho. As metas aparecem no painel, nos gráficos e no calendário.</p></div></div>
+  <div class="phead"><div><h1>Metas e perfil</h1><p class="sub">Com o perfil, IMC, água e calorias saem sozinhos. As metas aparecem no painel e nos gráficos.</p></div></div>
   <div class="metas-prog" id="mProg"></div>
   <div class="reg-grid">
     <div class="card form-card">
@@ -230,13 +229,13 @@
 
 <!-- =================== CONTA =================== -->
 <section class="page" id="p-conta" data-title="Minha conta · Corpo em Foco">
-  <div class="phead"><div><p class="eyebrow"><i></i>Conta</p><h1 id="ctT">Minha conta</h1><p class="sub" id="ctSub"></p></div></div>
+  <div class="phead"><div><h1 id="ctT">Minha conta</h1><p class="sub" id="ctSub"></p></div></div>
   <div id="ctBody"></div>
 </section>
 
 <!-- =================== CONFIGURAÇÕES =================== -->
 <section class="page" id="p-config" data-title="Configurações · Corpo em Foco">
-  <div class="phead"><div><p class="eyebrow"><i></i>Configurações</p><h1><span class="grad">Configurações</span></h1><p class="sub">Aparência, conta, planilhas e seus dados.</p></div></div>
+  <div class="phead"><div><h1>Configurações</h1><p class="sub">Aparência, conta, planilhas e seus dados.</p></div></div>
   <div class="cfg-grid">
     <div class="card"><h2>Aparência</h2>
       <div class="f"><span class="lab" id="tmL">Tema</span><div class="seg3" id="cfTema" role="group" aria-labelledby="tmL"><button type="button" data-v="dark">Escuro</button><button type="button" data-v="light">Claro</button><button type="button" data-v="system">Do sistema</button></div></div>
@@ -258,9 +257,8 @@
 <!-- =================== DICAS =================== -->
 <section class="page" id="p-dicas" data-title="Dicas rápidas · Corpo em Foco">
   <div class="head">
-    <p class="eyebrow rv"><i></i>Pequenos passos, grandes resultados</p>
-    <h1 class="rv" style="--i:1">Dicas <span class="grad">rápidas</span></h1>
-    <p class="lead rv" style="--i:2">Hábitos simples para o dia a dia. Toque em um cartão para ver a dica.</p>
+        <h1 class="rv" style="--i:1">Dicas rápidas</h1>
+    <p class="lead rv" style="--i:2">Hábitos simples para o dia a dia. Toque no cartão para ler.</p>
   </div>
   <div class="filters rv" id="filters" style="--i:3"></div>
   <div class="tips" id="tips"></div>
@@ -269,21 +267,19 @@
 <!-- =================== FAQ =================== -->
 <section class="page" id="p-faq" data-title="Perguntas frequentes · Corpo em Foco">
   <div class="head">
-    <p class="eyebrow rv"><i></i>Central de ajuda</p>
-    <h1 class="rv" style="--i:1">Perguntas <span class="grad">frequentes</span></h1>
+        <h1 class="rv" style="--i:1">Perguntas frequentes</h1>
     <p class="lead rv" style="--i:2">O que o IMC mede, quanta água beber, quantas refeições fazer e quando procurar um profissional.</p>
   </div>
   <label class="search rv" style="--i:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="fq" type="search" maxlength="60" autocomplete="off" placeholder="Buscar uma dúvida…" aria-label="Buscar nas perguntas frequentes"></label>
   <div class="faq-grid" id="faqs"></div>
-  <p class="empty" id="fq0" hidden>Nenhuma pergunta encontrada. Tente outra palavra ou pergunte à Nina.</p>
+  <p class="empty" id="fq0" hidden>Nada encontrado. Tente outra palavra ou pergunte à Nina.</p>
   <div class="card ask tilt rv" data-tilt="3"><div><h2>Não achou sua resposta?</h2><p class="sub">Pergunte direto à Nina no chat.</p></div><button class="btn pri" type="button" data-chat>Abrir o chat</button></div>
 </section>
 
 <!-- =================== SOBRE =================== -->
 <section class="page" id="p-termos" data-title="Termos de uso · Corpo em Foco">
   <div class="head">
-    <p class="eyebrow"><i></i>Responsabilidade</p>
-    <h1>Termos de <span class="grad">uso</span></h1>
+        <h1>Termos de uso</h1>
     <p class="lead">Leia com calma. Ao usar o Corpo em Foco, você concorda com estas regras.</p>
   </div>
   <div class="card termos">
@@ -303,9 +299,8 @@
 </section>
 <section class="page" id="p-sobre" data-title="Sobre · Corpo em Foco">
   <div class="head">
-    <p class="eyebrow rv"><i></i>Sobre o projeto</p>
-    <h1 class="rv" style="--i:1">Sobre o <span class="grad">Corpo em Foco</span></h1>
-    <p class="lead rv" style="--i:2">Um jeito simples e acolhedor de entender alguns números do seu corpo, sem julgamento e sem substituir quem cuida da sua saúde.</p>
+        <h1 class="rv" style="--i:1">Sobre o Corpo em Foco</h1>
+    <p class="lead rv" style="--i:2">Números do seu corpo, sem julgamento. Não substitui quem cuida da sua saúde.</p>
   </div>
   <div class="about">
     <div class="card tilt rv wide" data-tilt="4"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 4 12 3-8 1.5 2H22"/></svg></div><h2>O que o site faz</h2><p class="sub">Com sexo, idade, altura, peso, nível de atividade e refeições por dia, o site calcula seu IMC, a faixa de peso saudável para a sua altura, o metabolismo basal, o gasto diário de calorias, a água recomendada e as calorias por refeição.</p><p class="sub">Você também pode registrar seu dia a dia (peso, água, treinos da academia com horário, grupos musculares, séries e cargas, refeições, cintura e disposição), acompanhar metas, ver gráficos de 7 dias a muitos anos, navegar por um calendário de até 30 anos e baixar planilhas. Com a conta (opcional e grátis), tudo fica salvo e aparece em qualquer aparelho. Tem ainda dicas, perguntas frequentes e a Nina, uma assistente que explica seu resultado, tira dúvidas e registra pelo chat.</p></div>
@@ -322,8 +317,7 @@
     <div class="card credit tilt rv" data-tilt="3" style="--i:6">
       <div class="orb" aria-hidden="true"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 4 12 3-8 1.5 2H22"/></svg></span></div>
       <div>
-        <p class="eyebrow" style="margin-bottom:12px"><i></i>Créditos</p>
-        <h2>Criado por <span class="grad">Pablo Santos</span></h2>
+                <h2>Criado por Pablo Santos</h2>
         <p>Idealizado e criado por <b>Pablo Santos</b>, com a ajuda do <b>Claude</b>, da Anthropic, e de outras inteligências artificiais.</p>
         <div class="ai"><span>Pablo Santos · criador</span><span>Claude · Anthropic</span><span>Outras IAs</span></div>
       </div>
@@ -337,9 +331,9 @@
     <div class="foot-grid">
       <div class="foot-brand">
         <a class="logo" href="#inicio"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 4 12 3-8 1.5 2H22"/></svg></span><span>Corpo em <b>Foco</b></span></a>
-        <p>IMC, peso saudável, registro diário, metas, gráficos e calendário, salvos na sua conta e em qualquer aparelho. Sem julgamento, só informação.</p>
+        <p>IMC, registro diário, metas e gráficos. Salvo em qualquer aparelho. Sem julgamento, só informação.</p>
       </div>
-      <div class="foot-col"><h3>Navegação</h3><nav aria-label="Rodapé"><a href="#inicio">Calculadora</a><a href="#painel">Painel</a><a href="#registrar">Registrar</a><a href="#graficos">Gráficos</a><a href="#calendario">Calendário</a><a href="#metas">Metas</a><a href="#conta">Minha conta</a><a href="#config">Configurações</a><a href="#faq">Perguntas frequentes</a><a href="#sobre">Sobre</a><a href="#termos">Termos de uso</a></nav></div>
+      <div class="foot-col"><h3>Páginas</h3><nav aria-label="Rodapé"><a href="#inicio">Calculadora</a><a href="#painel">Painel</a><a href="#registrar">Registrar</a><a href="#graficos">Gráficos</a><a href="#calendario">Calendário</a><a href="#metas">Metas</a><a href="#conta">Minha conta</a><a href="#config">Configurações</a><a href="#faq">Perguntas frequentes</a><a href="#sobre">Sobre</a><a href="#termos">Termos de uso</a></nav></div>
       <div class="foot-col"><h3>Projeto</h3><p>Feito com carinho por <b>Pablo Santos</b>, com a ajuda do <b>Claude</b> (Anthropic) e de outras IAs.</p></div>
     </div>
     <p class="disc">O IMC é uma referência geral e não considera massa muscular, idade ou a saúde de cada pessoa. Este site é informativo e não substitui avaliação médica, nutricional ou de educação física. <b>Menores de 18 anos</b> devem usar o site e treinar só com autorização e acompanhamento dos pais ou responsáveis, que respondem por esse uso. Veja os <a href="#termos">Termos de uso</a>.</p>
@@ -354,7 +348,7 @@
     <div class="card chat" id="chat">
       <div class="who">
         <span class="av" aria-hidden="true"></span>
-        <div class="nm"><b>Nina</b><small><i></i>assistente do Corpo em Foco</small></div>
+        <div class="nm"><b>Nina</b><small><i></i>sua assistente</small></div>
         <button class="mini" id="clr" type="button" title="Apagar a conversa e recomeçar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Limpar</button>
       </div>
       <div class="msgs" id="msgs" aria-live="polite"></div>
@@ -370,20 +364,19 @@
   <div class="modal-bg" data-pp="pular"></div>
   <div class="card pp-box">
     <button class="pp-x" type="button" data-pp="pular">Pular</button>
-    <p class="eyebrow"><i></i>Primeiros passos</p>
-    <h2 id="ppT">Que bom ter você aqui!</h2>
-    <p class="sub" id="ppX">Em três passos você começa a acompanhar o seu corpo:</p>
+        <h2 id="ppT">Boas-vindas ao Corpo em Foco</h2>
+    <p class="sub" id="ppX">Comece em três passos:</p>
     <ol class="pp-passos">
-      <li><b>Calcule seu IMC</b><span>Altura e peso na página inicial. Leva segundos.</span></li>
-      <li><b>Registre seus dias</b><span>Peso, medidas, sono, água e treinos, quando quiser.</span></li>
-      <li><b>Veja sua evolução</b><span>Gráficos e o resumo do ano mostram como você está indo.</span></li>
+      <li><b>Calcule seu IMC</b><span>Altura e peso, na página inicial.</span></li>
+      <li><b>Registre seus dias</b><span>Peso, medidas, água e treinos.</span></li>
+      <li><b>Veja sua evolução</b><span>Gráficos mostram como você está indo.</span></li>
     </ol>
-    <div class="pp-rec"><b>Recomendamos criar uma conta (grátis).</b> Assim seus dados ficam salvos com segurança e aparecem em qualquer celular ou computador.</div>
+    <div class="pp-rec"><b>Crie uma conta grátis.</b> Seus dados ficam salvos e aparecem em qualquer aparelho.</div>
     <div class="pp-act">
       <button class="btn pri" type="button" data-pp="criar">Criar conta grátis</button>
       <button class="btn ghost" type="button" data-pp="entrar">Já tenho conta, entrar</button>
     </div>
-    <button class="pp-pular" type="button" data-pp="pular">Pular por agora e usar sem conta</button>
+    <button class="pp-pular" type="button" data-pp="pular">Usar sem conta</button>
     <p class="pp-nota">Sem conta, tudo fica guardado só neste aparelho. Você pode entrar depois em <b>Minha conta</b>.</p>
   </div>
 </div>
@@ -432,15 +425,15 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastT"></span><button type="button" id="toastU" hidden>Desfazer</button></div>
 
 <!-- ?v= muda a cada publicação: o navegador nunca mistura HTML novo com JS ou CSS antigos -->
-<script src="js/fx.js?v=20261211j"></script>
-<script src="js/treino.js?v=20261211j"></script>
-<script src="js/dados.js?v=20261211j"></script>
-<script src="js/demo.js?v=20261211j"></script>
-<script src="js/nuvem.js?v=20261211j"></script>
-<script src="js/graficos.js?v=20261211j"></script>
-<script src="js/app.js?v=20261211j"></script>
-<script src="js/painel.js?v=20261211j"></script>
-<script src="js/conta.js?v=20261211j"></script>
-<script src="js/inicio.js?v=20261211j"></script>
+<script src="js/fx.js?v=20261212r"></script>
+<script src="js/treino.js?v=20261212r"></script>
+<script src="js/dados.js?v=20261212r"></script>
+<script src="js/demo.js?v=20261212r"></script>
+<script src="js/nuvem.js?v=20261212r"></script>
+<script src="js/graficos.js?v=20261212r"></script>
+<script src="js/app.js?v=20261212r"></script>
+<script src="js/painel.js?v=20261212r"></script>
+<script src="js/conta.js?v=20261212r"></script>
+<script src="js/inicio.js?v=20261212r"></script>
 </body>
 </html>

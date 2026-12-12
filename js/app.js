@@ -91,7 +91,7 @@ function render(r){S.last=r;const res=$('res');res.hidden=false;
   if(r.a>=65)N.push(['warn','Em pessoas idosas as faixas de IMC costumam ser diferentes. Peça orientação ao seu médico.']);
   N.push(['info','O IMC não diferencia músculo de gordura e não mede saúde sozinho. Use como ponto de partida para uma conversa com um profissional.']);
   $('notes').innerHTML=N.map((n,i)=>`<div class="nt${n[0]==='warn'?' warn':''} rv" style="--i:${i}">${IC[n[0]]}<p>${n[1]}</p></div>`).join('');
-  $('passos').innerHTML=`<ol class="passos-l">${conselho(r).map(x=>`<li>${x}</li>`).join('')}</ol><p class="sub ct-mini">Dúvidas? Pergunte para a <b>Nina</b>, no botão verde do canto da tela.</p>`;
+  $('passos').innerHTML=`<ol class="passos-l">${conselho(r).map(x=>`<li>${x}</li>`).join('')}</ol><p class="sub ct-mini">Dúvidas? Pergunte à <b>Nina</b>, no botão do canto da tela.</p>`;
   FX.observe(res);setTimeout(()=>res.scrollIntoView({behavior:'smooth',block:'start'}),60)}
 function calc(){const d=readForm();if(!d){const b=document.querySelector('.f.bad input');if(b){shake(b);b.focus()}return}render(compute(d))}
 $('calcb').onclick=calc;
@@ -384,7 +384,7 @@ $('in').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('
 /* tema: 'dark', 'light' ou 'system' (segue o aparelho) */
 const sysDark=matchMedia('(prefers-color-scheme: dark)');
 function setTema(m){store.set('cf-theme',m);const t=m==='system'?(sysDark.matches?'dark':'light'):m;document.documentElement.dataset.theme=t;
-  document.querySelector('meta[name=theme-color]').content=t==='light'?'#f4f8f6':'#050b0a';FX.redraw();document.dispatchEvent(new CustomEvent('cf:tema'))}
+  document.querySelector('meta[name=theme-color]').content=t==='light'?'#f3f5f7':'#0f151c';FX.redraw();document.dispatchEvent(new CustomEvent('cf:tema'))}
 const temaAtual=()=>{const m=store.get('cf-theme');return m==='light'||m==='system'?m:'dark'};
 sysDark.addEventListener&&sysDark.addEventListener('change',()=>{if(temaAtual()==='system')setTema('system')});
 function toggleTheme(){setTema(document.documentElement.dataset.theme==='light'?'dark':'light')}
