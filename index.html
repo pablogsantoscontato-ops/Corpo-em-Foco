@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700&family=Caveat:wght@600&display=swap" rel="stylesheet" referrerpolicy="no-referrer" crossorigin="anonymous">
-<link rel="stylesheet" href="css/style.css?v=20261211c">
-<script src="js/tema.js?v=20261211c"></script>
+<link rel="stylesheet" href="css/style.css?v=20261211f">
+<script src="js/tema.js?v=20261211f"></script>
 </head>
 <body>
 <div class="aura" aria-hidden="true"></div>
@@ -137,18 +137,21 @@
 
 <!-- =================== REGISTRAR =================== -->
 <section class="page" id="p-registrar" data-title="Registrar · Corpo em Foco">
-  <div class="phead"><div><p class="eyebrow"><i></i>Registro diário</p><h1>Registrar o <span class="grad">dia</span></h1><p class="sub">Preencha só o que quiser: todos os campos são opcionais. Escolha outra data para editar dias anteriores.</p></div></div>
+  <div class="phead"><div><p class="eyebrow"><i></i>Registro diário</p><h1>Registrar o <span class="grad">dia</span></h1><p class="sub">O principal é o <b>peso</b>. O resto é opcional. Para mudar um dia que já passou, troque a data.</p></div></div>
   <div class="reg-grid">
     <div class="card form-card">
       <div class="reg-top"><div class="f"><label for="rData">Data</label><input type="date" id="rData" class="dt"></div><p class="reg-st" id="rStatus"></p></div>
       <div class="form" id="rForm">
         <div class="f"><label for="rPeso">Peso</label><div class="inp"><input id="rPeso" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="70,5"><span>kg</span></div><div class="err" id="e-rPeso"></div></div>
-        <div class="f"><label for="rCint">Cintura <small class="op">(opcional)</small></label><div class="inp"><input id="rCint" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="80"><span>cm</span></div><div class="err" id="e-rCint"></div></div>
+        <div class="f"><label for="rCint">Cintura</label><div class="inp"><input id="rCint" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="80"><span>cm</span></div><div class="err" id="e-rCint"></div></div>
         <div class="f"><label for="rAgua">Água</label><div class="inp"><input id="rAgua" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="2000"><span>ml</span></div><div class="qadd" data-for="rAgua"><button type="button" data-n="250">+250</button><button type="button" data-n="500">+500</button><button type="button" data-n="1000">+1 L</button></div><div class="err" id="e-rAgua"></div></div>
-        <div class="f full tr-f0"><div class="tr-hd"><span class="lab">Treinos e exercícios</span><button class="btn pri sm" id="rTrAdd" type="button">+ Adicionar treino</button></div><div class="tr-list" id="rTr"></div><small class="op">Cada treino é salvo na hora. Dá para ter mais de um no mesmo dia.</small></div>
+        <p class="reg-auto" id="rAuto" hidden></p>
+        <div class="f full tr-f0"><div class="tr-hd"><span class="lab">Treinos e exercícios</span><button class="btn pri sm" id="rTrAdd" type="button">+ Adicionar treino</button></div><div class="tr-list" id="rTr"></div><small class="op">Cada treino é salvo na hora. Dá para ter mais de um no mesmo dia.</small><p class="ct-aviso alerta reg-menor" id="rMenor" hidden><span><b>Menor de 18 anos:</b> treine só com autorização e acompanhamento de um responsável e de um profissional de educação física.</span></p></div>
+        <details class="f full reg-mais" id="rMais"><summary>Mais detalhes do dia <small class="op">(opcional: refeições, disposição e observação)</small></summary><div class="reg-mais-c">
         <div class="f full"><span class="lab" id="rRefL">Refeições</span><div class="meals" id="rRef" role="group" aria-labelledby="rRefL"></div></div>
         <div class="f full"><span class="lab" id="rDispL">Disposição do dia</span><div class="disp" id="rDisp" role="group" aria-labelledby="rDispL"></div></div>
         <div class="f full"><label for="rNota">Observação <small class="op">(opcional)</small></label><textarea id="rNota" class="txt" maxlength="2000" rows="4" placeholder="Como você se sentiu, o que comeu de diferente…"></textarea><small class="cnt2" id="rNotaC">0/2000</small></div>
+              </div></details>
       </div>
       <p class="prev" id="rPrev"></p>
       <div class="go-row"><button class="btn pri" id="rSalva" type="button">Salvar o dia</button><button class="btn ghost" id="rLimpa" type="button">Limpar campos</button><button class="btn danger" id="rDel" type="button" hidden>Excluir este dia</button></div>
@@ -277,6 +280,27 @@
 </section>
 
 <!-- =================== SOBRE =================== -->
+<section class="page" id="p-termos" data-title="Termos de uso · Corpo em Foco">
+  <div class="head">
+    <p class="eyebrow"><i></i>Responsabilidade</p>
+    <h1>Termos de <span class="grad">uso</span></h1>
+    <p class="lead">Leia com calma. Ao usar o Corpo em Foco, você concorda com estas regras.</p>
+  </div>
+  <div class="card termos">
+    <h2>1. O site é informativo</h2>
+    <p>O Corpo em Foco mostra números de referência (IMC, calorias, água) e guarda seus registros. <b>Ele não é um serviço médico, nutricional ou de educação física</b> e não substitui consultas, exames ou o acompanhamento de um profissional.</p>
+    <h2>2. Antes de treinar ou mudar a alimentação</h2>
+    <p>Procure um médico e, se possível, um profissional de educação física ou nutricionista, principalmente se você tem algum problema de saúde, está grávida, toma remédios ou está começando agora. As sugestões do site e da assistente Nina são gerais e podem não servir para o seu caso.</p>
+    <h2>3. Menores de 18 anos</h2>
+    <p>Menores de 18 anos só devem usar o site e seguir qualquer treino ou sugestão <b>com autorização e acompanhamento dos pais ou responsáveis</b> e de profissionais de saúde. O uso por menores fica a critério e sob a responsabilidade dos pais ou responsáveis legais. O Corpo em Foco <b>não se responsabiliza</b> pelo uso do site, por treinos ou por mudanças de alimentação feitos por menores de idade.</p>
+    <h2>4. Sua responsabilidade</h2>
+    <p>Você é responsável pelas decisões que toma sobre exercícios, alimentação e saúde. O Corpo em Foco e seu criador <b>não se responsabilizam</b> por lesões, problemas de saúde, perdas ou danos que resultem do uso das informações, dos cálculos ou dos registros do site. Pare qualquer atividade se sentir dor, tontura ou falta de ar e procure atendimento.</p>
+    <h2>5. Seus dados</h2>
+    <p>Sem conta, seus registros ficam só neste aparelho. Com conta, ficam guardados na sua conta e só você vê. Você pode apagar tudo ou excluir a conta quando quiser, em Configurações ou em Minha conta.</p>
+    <h2>6. Mudanças nestes termos</h2>
+    <p>Estes termos podem ser atualizados. A versão em vigor é sempre a desta página.</p>
+  </div>
+</section>
 <section class="page" id="p-sobre" data-title="Sobre · Corpo em Foco">
   <div class="head">
     <p class="eyebrow rv"><i></i>Sobre o projeto</p>
@@ -315,10 +339,10 @@
         <a class="logo" href="#inicio"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 4 12 3-8 1.5 2H22"/></svg></span><span>Corpo em <b>Foco</b></span></a>
         <p>IMC, peso saudável, registro diário, metas, gráficos e calendário, salvos na sua conta e em qualquer aparelho. Sem julgamento, só informação.</p>
       </div>
-      <div class="foot-col"><h3>Navegação</h3><nav aria-label="Rodapé"><a href="#inicio">Calculadora</a><a href="#painel">Painel</a><a href="#registrar">Registrar</a><a href="#graficos">Gráficos</a><a href="#calendario">Calendário</a><a href="#metas">Metas</a><a href="#conta">Minha conta</a><a href="#config">Configurações</a><a href="#faq">Perguntas frequentes</a><a href="#sobre">Sobre</a></nav></div>
+      <div class="foot-col"><h3>Navegação</h3><nav aria-label="Rodapé"><a href="#inicio">Calculadora</a><a href="#painel">Painel</a><a href="#registrar">Registrar</a><a href="#graficos">Gráficos</a><a href="#calendario">Calendário</a><a href="#metas">Metas</a><a href="#conta">Minha conta</a><a href="#config">Configurações</a><a href="#faq">Perguntas frequentes</a><a href="#sobre">Sobre</a><a href="#termos">Termos de uso</a></nav></div>
       <div class="foot-col"><h3>Projeto</h3><p>Feito com carinho por <b>Pablo Santos</b>, com a ajuda do <b>Claude</b> (Anthropic) e de outras IAs.</p></div>
     </div>
-    <p class="disc">O IMC é uma referência geral e não considera massa muscular, idade ou a saúde de cada pessoa. Este site é informativo e não substitui avaliação médica ou nutricional.</p>
+    <p class="disc">O IMC é uma referência geral e não considera massa muscular, idade ou a saúde de cada pessoa. Este site é informativo e não substitui avaliação médica, nutricional ou de educação física. <b>Menores de 18 anos</b> devem usar o site e treinar só com autorização e acompanhamento dos pais ou responsáveis, que respondem por esse uso. Veja os <a href="#termos">Termos de uso</a>.</p>
     <div class="foot-bottom"><span>© <span id="yr">2026</span> Corpo em Foco. Todos os direitos reservados.</span><span>Seus dados são só seus: ninguém mais vê.</span></div>
   </div>
 </footer>
@@ -387,14 +411,14 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastT"></span><button type="button" id="toastU" hidden>Desfazer</button></div>
 
 <!-- ?v= muda a cada publicação: o navegador nunca mistura HTML novo com JS ou CSS antigos -->
-<script src="js/fx.js?v=20261211c"></script>
-<script src="js/treino.js?v=20261211c"></script>
-<script src="js/dados.js?v=20261211c"></script>
-<script src="js/demo.js?v=20261211c"></script>
-<script src="js/nuvem.js?v=20261211c"></script>
-<script src="js/graficos.js?v=20261211c"></script>
-<script src="js/app.js?v=20261211c"></script>
-<script src="js/painel.js?v=20261211c"></script>
-<script src="js/conta.js?v=20261211c"></script>
+<script src="js/fx.js?v=20261211f"></script>
+<script src="js/treino.js?v=20261211f"></script>
+<script src="js/dados.js?v=20261211f"></script>
+<script src="js/demo.js?v=20261211f"></script>
+<script src="js/nuvem.js?v=20261211f"></script>
+<script src="js/graficos.js?v=20261211f"></script>
+<script src="js/app.js?v=20261211f"></script>
+<script src="js/painel.js?v=20261211f"></script>
+<script src="js/conta.js?v=20261211f"></script>
 </body>
 </html>

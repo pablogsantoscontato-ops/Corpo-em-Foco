@@ -900,3 +900,25 @@ html.z1 :is(main,footer,.modal,.toast,.fab),html.z2 :is(main,footer,.modal,.toas
 .ct-ex code{padding:2px 8px;border-radius:7px;background:var(--card2);border:1px solid var(--bd);color:var(--tx);font:600 14px/1.5 ui-monospace,monospace}
 .ct-ex .btn{height:32px;padding:0 10px;font-size:13px}
 @media (max-width:400px){.ct-regras{grid-template-columns:1fr}}
+
+/* ---------- seu corpo, preenchimento automático e termos ---------- */
+.ct-destaque{box-shadow:0 0 0 2px var(--a1),var(--sh)}
+.ct-de{display:block;margin-top:4px}
+.reg-auto{grid-column:1/-1;display:flex;flex-direction:row;align-items:flex-start;gap:8px;margin:0;padding:10px 12px;border-radius:11px;background:color-mix(in srgb,var(--a1) 10%,transparent);border:1px solid color-mix(in srgb,var(--a1) 35%,transparent);font-size:14px;line-height:1.45}
+.reg-auto[hidden]{display:none}
+.reg-auto svg{width:18px;height:18px;flex:none;color:var(--a1);margin-top:1px}
+.reg-menor{margin-top:10px}
+.reg-menor[hidden]{display:none}
+.reg-mais{border:1px solid var(--bd);border-radius:12px;padding:0;background:var(--card2)}
+.reg-mais>summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+.reg-mais>summary::-webkit-details-marker{display:none}
+.reg-mais>summary::before{content:'+';display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--card-s);color:var(--a1);font-weight:800}
+.reg-mais[open]>summary::before{content:'−'}
+.reg-mais-c{display:grid;gap:16px;padding:0 16px 16px}
+.ct-aceite{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;cursor:pointer}
+.ct-aceite input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--a1)}
+.ct-aceite a,.termos a,.disc a{color:var(--a1)}
+.termos{max-width:820px;margin-inline:auto;line-height:1.7}
+.termos h2{font-size:18px;margin:22px 0 6px}
+.termos h2:first-child{margin-top:0}
+.termos p{margin:0;color:var(--tx2,var(--tx))}

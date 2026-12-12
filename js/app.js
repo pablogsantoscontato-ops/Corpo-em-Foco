@@ -191,7 +191,7 @@ function toCalc(){closeChat();nav('inicio');setTimeout(()=>{if(S.pw){$('w').valu
 function cmd(c){const w=c.split(/\s+/)[0];
   if(/^(limpar|recomecar|reiniciar|reset)$/.test(w))return start();
   user('/'+c);
-  const pg={calculadora:'inicio',inicio:'inicio',painel:'painel',registrar:'registrar',graficos:'graficos',estatisticas:'graficos',calendario:'calendario',metas:'metas',perfil:'metas',conta:'conta',login:'conta',config:'config',configuracoes:'config',dicas:'dicas',faq:'faq',duvidas:'faq',sobre:'sobre',creditos:'sobre'}[w];
+  const pg={calculadora:'inicio',inicio:'inicio',painel:'painel',registrar:'registrar',graficos:'graficos',estatisticas:'graficos',calendario:'calendario',metas:'metas',perfil:'metas',conta:'conta',login:'conta',termos:'termos',config:'config',configuracoes:'config',dicas:'dicas',faq:'faq',duvidas:'faq',sobre:'sobre',creditos:'sobre'}[w];
   if(pg){bot('Abrindo! Fecho o chat para você ver a página.');q=q.then(()=>wait(500)).then(()=>{closeChat();nav(pg)});return}
   if(w==='tema'){toggleTheme();return bot('Pronto, tema trocado.')}
   if(w==='3d'||w==='leve'){const v=w==='leve'?false:!FX.on;set3d(v);return bot(v?'Animações 3D ligadas.':'Modo leve ativado: animações 3D desligadas.')}
@@ -294,7 +294,7 @@ function metaPeso(){const C=window.CF,mp=C.S.d.metas.peso,p=C.S.ultimo('peso');
 let m2=null;
 const catTxt=c=>c[1].toLowerCase().replace(/grau (i+)$/,(x,g)=>'grau '+g.toUpperCase());
 /* IMC a partir do perfil (altura) e do último peso registrado, quando a calculadora não foi usada */
-function doPerfil(){const C=window.CF;if(!C||!C.S)return null;const p=C.S.d.perfil,u=C.S.ultimo('peso');if(!p.altura||!u)return null;
+function doPerfil(){const C=window.CF;if(!C||!C.S)return null;const p=C.S.d.perfil,u=C.S.corpo('peso');if(!p.altura||!u)return null;
   const a=C.S.idade();return compute({a:a!=null?a:30,h:p.altura,w:u.v,sex:p.sexo,dias:p.diasEx,act:p.atividade,actL:C.S.ATV.nome(p.diasEx)+' ('+C.S.ATV.texto(p.diasEx).toLowerCase()+')',meals:C.S.d.metas.refeicoes||3})}
 /* ajuda sobre o próprio site: onde fica cada coisa, em palavras simples */
 const SITE=[
@@ -310,6 +310,7 @@ const SITE=[
  [/(excluir|apagar|deletar) (a |minha )?conta/,'Em <b>Minha conta</b>, no fim, tem <b>Excluir minha conta</b>. Ela apaga a conta e todos os registros, em todos os aparelhos. Não dá para desfazer.',['Minha conta']],
  [/(sair|deslogar) (da )?conta|como (eu )?saio/,'Em <b>Minha conta</b>, toque em <b>Sair da conta</b>. Seus registros continuam salvos na conta para quando você entrar de novo.',['Minha conta']],
  [/(criar|fazer|abrir) (uma )?conta|cadastr|como (eu )?entro|fazer login|logar/,'Toque em <b>Entrar</b>, no topo, e depois em <b>Criar conta</b>. Precisa de e-mail, uma senha com 6 caracteres ou mais (letra, número e um especial, como <b>Maria@1975</b>), sexo e data de nascimento. É grátis, e seus registros ficam salvos em qualquer aparelho.',['Criar conta']],
+ [/menor de idade|menores|crianca|adolescente|tenho (1[0-7]|[5-9]) anos|responsabil|termos/,'O Corpo em Foco é só informativo e não substitui médico nem profissional de educação física. <b>Menores de 18 anos</b> devem usar o site e treinar apenas com autorização e acompanhamento dos pais ou responsáveis. Os detalhes estão nos <b>Termos de uso</b>, no rodapé.',['Abrir termos']],
  [/sem internet|offline|internet caiu/,'Pode usar sem internet! O que você registrar fica guardado no aparelho e vai para a conta sozinho quando a internet voltar.',[]],
  [/meta de agua|quanta agua (eu )?(tenho|preciso)/,'A meta de água usa 35 ml por kg do seu último peso. Você pode trocar em <b>Metas e perfil</b>.',['Abrir metas']]];
 function reply(s){
@@ -347,6 +348,7 @@ function reply(s){
   if(/abrir o painel|ver painel/.test(s)){bot('Abrindo o painel!',400);q=q.then(()=>wait(500)).then(()=>{closeChat();nav('painel')});return}
   if(/ver graficos|abrir graficos/.test(s)){bot('Abrindo os gráficos!',400);q=q.then(()=>wait(500)).then(()=>{closeChat();nav('graficos')});return}
   if(/minha conta|^criar conta$|^entrar$/.test(s)){bot('Abrindo sua conta!',400);q=q.then(()=>wait(500)).then(()=>{closeChat();nav(/criar/.test(s)?'conta?modo=criar':'conta')});return}
+  if(/abrir termos/.test(s)){bot('Abrindo os termos!',400);q=q.then(()=>wait(500)).then(()=>{closeChat();nav('termos')});return}
   if(/abrir configurac/.test(s)){bot('Abrindo as configurações!',400);q=q.then(()=>wait(500)).then(()=>{closeChat();nav('config')});return}
   if(/abrir metas/.test(s)){bot('Abrindo as metas!',400);q=q.then(()=>wait(500)).then(()=>{closeChat();nav('metas')});return}
   if(/\bdicas?\b/.test(s)){bot('Abrindo as dicas! Toque nos cartões para virar.',400);q=q.then(()=>wait(500)).then(()=>{closeChat();nav('dicas')});return}
@@ -406,7 +408,7 @@ document.addEventListener('cf:tema',()=>apSeg('apTema',temaAtual()));
 
 /* ---------- páginas com transição 3D ---------- */
 const pill=$('pill'),mn=$('main'),navEl=$('nav');let cur=null,navT=0;
-const ROUTES={'':'home','#':'home','#inicio':'home','#calculadora':'home','#painel':'painel','#registrar':'registrar','#registro':'registrar','#graficos':'graficos','#estatisticas':'graficos','#calendario':'calendario','#metas':'metas','#perfil':'metas','#conta':'conta','#entrar':'conta','#login':'conta','#criar-conta':'conta','#esqueci-senha':'conta','#config':'config','#configuracoes':'config','#dicas':'dicas','#faq':'faq','#perguntas':'faq','#sobre':'sobre'};
+const ROUTES={'':'home','#':'home','#inicio':'home','#calculadora':'home','#painel':'painel','#registrar':'registrar','#registro':'registrar','#graficos':'graficos','#estatisticas':'graficos','#calendario':'calendario','#metas':'metas','#perfil':'metas','#conta':'conta','#termos':'termos','#termos-de-uso':'termos','#entrar':'conta','#login':'conta','#criar-conta':'conta','#esqueci-senha':'conta','#config':'config','#configuracoes':'config','#dicas':'dicas','#faq':'faq','#perguntas':'faq','#sobre':'sobre'};
 const route=()=>ROUTES[location.hash.split('?')[0]]||'home';
 /* atalhos com parâmetros: #esqueci-senha vira #conta?modo=esqueci */
 const APELIDOS={'#criar-conta':'#conta?modo=criar','#esqueci-senha':'#conta?modo=esqueci','#entrar':'#conta','#login':'#conta'};

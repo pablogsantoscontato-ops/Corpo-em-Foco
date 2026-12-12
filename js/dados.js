@@ -76,7 +76,7 @@ const ATV={
   dias:f=>Math.max(0,Math.min(7,Math.round((+f-1.2)/0.075))),
   nome:d=>d<=0?'Sem exercício':d<=2?'Leve':d<=4?'Moderada':d<=6?'Alta':'Muito alta',
   texto:d=>d<=0?'Não faço exercício':d===1?'1 dia por semana':d+' dias por semana'};
-const novo=()=>({v:VERSAO,perfil:{nome:'',sexo:'f',nasc:'',altura:null,atividade:1.35,diasEx:2},metas:{peso:null,pesoData:'',agua:null,exSemana:150,refeicoes:null,trSemana:null},dias:{},cfg:{criado:Date.now()}});
+const novo=()=>({v:VERSAO,perfil:{nome:'',sexo:'f',nasc:'',altura:null,atividade:1.35,diasEx:2,peso:null,cintura:null,corpoEm:''},metas:{peso:null,pesoData:'',agua:null,exSemana:150,refeicoes:null,trSemana:null},dias:{},cfg:{criado:Date.now()}});
 /* migração: cada versão futura ganha um passo aqui, e cópias antigas continuam abrindo */
 function migra(d){if(!d||typeof d!=='object')return novo();
   const n=novo();
@@ -89,6 +89,9 @@ function migra(d){if(!d||typeof d!=='object')return novo();
   /* dias de exercício na semana (0 a 7); perfis antigos tinham só o fator: vira o dia mais próximo */
   const de=Number.isInteger(+p.diasEx)&&p.diasEx!==''&&p.diasEx!=null&&+p.diasEx>=0&&+p.diasEx<=7?+p.diasEx:(isFinite(+p.atividade)&&+p.atividade>=1.2&&+p.atividade<=1.8?ATV.dias(p.atividade):2);
   n.perfil.diasEx=de;n.perfil.atividade=ATV.fator(de);
+  /* "seu corpo" (opcional, informado em Minha conta): peso e cintura de referência e a data em que foram informados */
+  n.perfil.peso=numOk(p.peso,{min:10,max:350,dec:1})||null;n.perfil.cintura=numOk(p.cintura,{min:30,max:250,dec:1})||null;
+  n.perfil.corpoEm=(n.perfil.peso||n.perfil.cintura)&&D.ok(p.corpoEm)?p.corpoEm:'';
   n.metas.peso=numOk(m.peso,{min:20,max:350,dec:1})||null;
   n.metas.pesoData=D.ok(m.pesoData)?m.pesoData:'';
   n.metas.agua=numOk(m.agua,{min:500,max:10000,dec:0})||null;
@@ -162,7 +165,11 @@ const S={
 
   /* valores calculados a partir do perfil */
   idade(){return D.idade(DADOS.perfil.nasc)},
-  metaAgua(){if(DADOS.metas.agua)return DADOS.metas.agua;const p=S.ultimo('peso');return p?Math.round(p.v*35/50)*50:2000},
+  /* peso ou cintura mais recente até a data "ate": do registro do dia ou do perfil (o que for mais novo) */
+  corpo(campo,ate){const u=S.ultimo(campo==='peso'?'peso':'cintura',ate),p=DADOS.perfil,pv=p[campo],pk=p.corpoEm;
+    const doPerfil=pv&&pk&&(!ate||pk<=ate)?{k:pk,v:pv,fonte:'perfil'}:null;
+    if(u&&(!doPerfil||u.k>=doPerfil.k))return{...u,fonte:'dia'};return doPerfil},
+  metaAgua(){if(DADOS.metas.agua)return DADOS.metas.agua;const p=S.corpo('peso');return p?Math.round(p.v*35/50)*50:2000},
   metaExDia(){return DADOS.metas.exSemana/7},
   imc(peso){const h=DADOS.perfil.altura;return h&&peso?peso/((h/100)**2):null},
   /* apaga tudo (na conta também: os dias viram "apagados" em todos os aparelhos) */

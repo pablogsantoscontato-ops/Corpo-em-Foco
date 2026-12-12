@@ -58,6 +58,7 @@ function telaEntrar(modo){limpa();const s=N.estado,p=ST.d.perfil,n=ST.chaves().l
         ${criar?`<div class="f full"><label for="ctNome">Como podemos te chamar? <small class="op">(opcional)</small></label><input id="ctNome" class="txt" autocomplete="given-name" maxlength="30" value="${esc(p.nome||'')}"></div>${camposPerfil({sexo:p.sexo&&p.nasc?p.sexo:'',nasc:p.nasc})}`:''}
         <div class="f full"><label for="ctEmail">E-mail</label><input id="ctEmail" class="txt" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="seuemail@exemplo.com"></div>
         <div class="f full"><label for="ctSenha">Senha</label><div class="ct-senha"><input id="ctSenha" class="txt" type="password" autocomplete="${criar?'new-password':'current-password'}" minlength="6" maxlength="72"><button type="button" class="btn ghost sm" id="ctVer" aria-pressed="false">Mostrar</button></div>${criar?ajudaSenha('ctSenha'):''}</div>
+        ${criar?'<label class="ct-aceite"><input type="checkbox" id="ctAceite"><span>Li e concordo com os <a href="#termos" target="_blank" rel="noopener">Termos de uso</a>. Se tenho menos de 18 anos, uso o site com autorização do meu responsável.</span></label>':''}
         <p class="ct-erro" id="ctErro" role="alert" hidden></p>
         <button class="btn pri ct-big" type="submit" id="ctOk">${criar?'Criar minha conta':'Entrar'}</button>
         ${criar?'':'<a class="ct-link" id="ctEsq" href="#conta?modo=esqueci">Esqueci minha senha</a>'}
@@ -82,13 +83,14 @@ function telaEntrar(modo){limpa();const s=N.estado,p=ST.d.perfil,n=ST.chaves().l
   $('ctVer').onclick=e=>{const v=senha.type==='password';senha.type=v?'text':'password';e.currentTarget.textContent=v?'Esconder':'Mostrar';e.currentTarget.setAttribute('aria-pressed',String(v))};
   if(criar)ligaSenha('ctSenha',$('ctVer'));
   N.provedoresAtivos().then(l=>{const b=$('ctProv');if(!b)return;if(!l.length){b.remove();return}
-    b.innerHTML=l.map(p=>`<button type="button" class="btn ghost ct-big ct-prov" data-prov="${esc(p)}">${p==='google'?GOOGLE:ICO.user}<span>Continuar com ${esc(NOMES[p]||p)}</span></button>`).join('')+'<p class="ct-ou"><span>ou com e-mail</span></p>';
+    b.innerHTML=l.map(p=>`<button type="button" class="btn ghost ct-big ct-prov" data-prov="${esc(p)}">${p==='google'?GOOGLE:ICO.user}<span>Continuar com ${esc(NOMES[p]||p)}</span></button>`).join('')+'<p class="sub ct-mini">Ao continuar, você concorda com os <a href="#termos" target="_blank" rel="noopener">Termos de uso</a>.</p><p class="ct-ou"><span>ou com e-mail</span></p>';
     b.querySelectorAll('[data-prov]').forEach(x=>x.onclick=async()=>{x.disabled=true;x.querySelector('span').textContent='Abrindo…';const r=await N.entrarCom(x.dataset.prov);if(!r.ok){erro(r.erro);x.disabled=false;x.querySelector('span').textContent='Continuar com '+(NOMES[x.dataset.prov]||x.dataset.prov)}})});
   $('ctForm').onsubmit=async e=>{e.preventDefault();erro('');
     const email=$('ctEmail').value.trim(),sn=senha.value;
     if(!EMAIL.test(email)){erro('Digite um e-mail válido, como seunome@gmail.com.');$('ctEmail').focus();return}
     const fs=criar?senhaFalta(sn):(sn.length<6?'A senha tem pelo menos 6 caracteres. Confira e tente de novo.':'');if(fs){erro(fs);senha.focus();return}
-    let pf=null;if(criar){pf=lerPerfil();if(pf.erro){erro(pf.erro);pf.foco&&pf.foco.focus();return}}
+    let pf=null;if(criar){pf=lerPerfil();if(pf.erro){erro(pf.erro);pf.foco&&pf.foco.focus();return}
+      if(!$('ctAceite').checked){erro('Para criar a conta, marque que leu e concorda com os Termos de uso.');$('ctAceite').focus();return}}
     const bt=$('ctOk');bt.disabled=true;bt.textContent=criar?'Criando…':'Entrando…';
     if(!criar){const r=await N.entrarComEmail(email,sn);bt.disabled=false;bt.textContent='Entrar';
       if(!r.ok){erro(r.erro);if(/confirmou o e-mail/.test(r.erro))reenvio(email);return}
@@ -164,6 +166,34 @@ function textoStatus(s){const q=s.ultima?new Date(s.ultima).toLocaleString('pt-B
   if(s.pendentes)return['salvando','Salvando na sua conta…'];
   return['ok',`Tudo salvo na sua conta${q?` (última vez: ${q})`:''}.`]}
 const SEXO={f:'Feminino',m:'Masculino'};
+/* ---------- seu corpo (opcional): altura, peso, cintura e dias de exercício ----------
+   Fica no perfil da conta. O Registrar e a calculadora já trazem esses valores, e a pessoa muda se quiser. */
+const corpoIncompleto=()=>!ST.d.perfil.altura||!ST.corpo('peso');
+const{mask,lerN,fmtIn}=C.campos||{};
+function cartaoCorpo(){const p=ST.d.perfil,pe=ST.corpo('peso'),ci=ST.corpo('cintura'),inc=corpoIncompleto();
+  const de=x=>x?`<small class="op ct-de">${x.fonte==='dia'?'Do seu registro de '+D.curta(x.k):'Informado em '+D.curta(x.k)}</small>`:'';
+  return `<section class="card ct-card${inc?' ct-destaque':''}" id="ctCorpo">
+    <h2>Seu corpo <small class="op">(opcional)</small></h2>
+    <p class="sub">${inc?'<b>Conte um pouco sobre você.</b> ':''}Com esses dados o site calcula seu IMC e já preenche peso e cintura quando você for registrar um dia. Sempre dá para mudar.</p>
+    <form class="form ct-form" id="crForm" novalidate>
+      <div class="f"><label for="crAlt">Altura</label><div class="inp"><input id="crAlt" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="1,70" value="${p.altura?(p.altura/100).toFixed(2).replace('.',','):''}"><span>m</span></div></div>
+      <div class="f"><label for="crPeso">Peso atual</label><div class="inp"><input id="crPeso" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="70,5" value="${pe?fmtIn(pe.v,1):''}"><span>kg</span></div>${de(pe)}</div>
+      <div class="f"><label for="crCint">Cintura</label><div class="inp"><input id="crCint" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="80" value="${ci?fmtIn(ci.v,1):''}"><span>cm</span></div>${de(ci)}</div>
+      <div class="f full"><span class="lab" id="crDiasL">Quantos dias por semana você faz exercício?</span><div class="dias-ex" id="crDias" role="group" aria-labelledby="crDiasL"></div><small class="op dias-ex-t" id="crDiasT"></small></div>
+      <p class="ct-erro" id="crErro" role="alert" hidden></p>
+      <button class="btn pri ct-big" type="submit" id="crOk">Salvar meus dados</button>
+    </form></section>`}
+function ligaCorpo(){const f=$('crForm');if(!f)return;mask($('crAlt'),MASK.h);mask($('crPeso'),MASK.w);mask($('crCint'),MASK.w);
+  diasEx('crDias',ST.d.perfil.diasEx,()=>{f.dataset.sujo='1'});f.addEventListener('input',()=>{f.dataset.sujo='1'});
+  f.onsubmit=e=>{e.preventDefault();const er=$('crErro');er.hidden=true;
+    const n=(id,min,max,msg)=>{const v=lerN($(id).value);if(v===null)return{v:null};if(!(v>=min&&v<=max))return{erro:msg,el:$(id)};return{v}};
+    const a=n('crAlt',.5,2.5,'Use a altura em metros, entre 0,50 e 2,50 (exemplo: 1,70).'),w=n('crPeso',10,350,'Use um peso entre 10 e 350 kg.'),c=n('crCint',30,250,'Use uma cintura entre 30 e 250 cm.');
+    const bad=[a,w,c].find(x=>x.erro);if(bad){er.textContent=bad.erro;er.hidden=false;bad.el.focus();return}
+    const pe=ST.corpo('peso'),ci=ST.corpo('cintura'),mudouW=w.v!=null&&(!pe||Math.abs(pe.v-w.v)>.001),mudouC=c.v!=null&&(!ci||Math.abs(ci.v-c.v)>.001);
+    const o={diasEx:diasVal('crDias')};if(a.v!=null)o.altura=Math.round(a.v*1000)/10;
+    if(mudouW||mudouC){const p=ST.d.perfil;o.peso=mudouW?w.v:(pe?pe.v:p.peso);o.cintura=mudouC?c.v:(ci?ci.v:p.cintura);o.corpoEm=D.hoje()}
+    ST.perfil(o);delete f.dataset.sujo;store.set('cf-corpo-depois','');
+    toast('Pronto! Seus dados foram salvos na conta. O Registrar já vai trazer seu peso.');telaConta()}}
 function telaConta(prm){limpa();const s=N.estado,u=s.usuario,md=u.user_metadata||{};
   const nome=ST.d.perfil.nome||md.nome||md.full_name||'',prov=(u.app_metadata&&u.app_metadata.provider)||'email';
   const foto=typeof md.avatar_url==='string'&&/^https:\/\//.test(md.avatar_url)?md.avatar_url:'';
@@ -194,9 +224,11 @@ function telaConta(prm){limpa();const s=N.estado,u=s.usuario,md=u.user_metadata|
         <p class="sub ct-mini">Sexo e nascimento só podem mudar uma vez a cada 24 horas. Nome, altura e atividade mudam quando quiser, em <a href="#metas">Metas e perfil</a>.</p>
       </form>
     </section>
+    ${cartaoCorpo()}
     <aside class="card danger-zone ct-card"><h2>Excluir conta</h2><p class="sub">Apaga a conta e todos os registros salvos nela, em todos os aparelhos. Não dá para desfazer.</p><button class="btn danger" id="ctExcluir" type="button">Excluir minha conta</button></aside>
   </div>`;
-  ligaSexo();
+  ligaSexo();ligaCorpo();
+  if(prm&&prm.corpo)setTimeout(()=>{const el=$('ctCorpo');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});const i=el.querySelector('input');i&&i.focus({preventScroll:true})}},350);
   if(prm&&prm.completar&&inc)setTimeout(()=>{const el=$('ctPerfil');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},350);
   const pinta=st=>{const b=$('ctSt');if(!b)return;const[t,x]=textoStatus(st),h=`${t==='ok'?ICO.ok:t==='salvando'?ICO.sync:ICO.alerta}<span>${esc(x)}</span>`;
     if(b.dataset.h!==h){b.className='ct-status st-'+t;b.innerHTML=h;b.dataset.h=h}};
@@ -204,7 +236,7 @@ function telaConta(prm){limpa();const s=N.estado,u=s.usuario,md=u.user_metadata|
   let pfAntes=JSON.stringify(s.perfil);
   des=N.assinar(st=>{if(cur!=='conta'||!$('pfForm'))return;if(!st.usuario){montar();return}pinta(st);
     /* o perfil mudou em outro aparelho: redesenha, a não ser que a pessoa esteja mexendo no formulário */
-    if(JSON.stringify(st.perfil)!==pfAntes&&!$('pfForm').dataset.sujo){pfAntes=JSON.stringify(st.perfil);telaConta()}});
+    if(JSON.stringify(st.perfil)!==pfAntes&&!$('pfForm').dataset.sujo&&!($('crForm')&&$('crForm').dataset.sujo)){pfAntes=JSON.stringify(st.perfil);telaConta()}});
   $('pfForm').addEventListener('input',()=>{$('pfForm').dataset.sujo='1'});$('ctSex').addEventListener('click',()=>{$('pfForm').dataset.sujo='1'});
   /* a trava acaba sozinha, sem recarregar a página */
   if(trava)tTrava=setInterval(()=>{if(cur==='conta'&&!N.proximaMudancaPerfil())telaConta()},30000);
@@ -236,6 +268,6 @@ function botao(){const b=$('contaB');if(!b)return;const s=N.estado,u=s.usuario;
 N.assinar(botao);ST.on(i=>{if(i&&(i.perfil||i.tudo||i.nuvem||i.ext))botao()});botao();
 
 document.addEventListener('cf:page',e=>{if(e.detail==='conta')montar();else limpa()});
-C.conta={montar,textoStatus};
+C.conta={montar,textoStatus,corpoIncompleto};
 if(cur==='conta')montar();
 })();
