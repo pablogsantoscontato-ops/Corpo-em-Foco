@@ -340,6 +340,7 @@ const mudarLembrete=d=>{gravarJ(K.lembrete,d);gravarJ(K.lembrada,Date.now())};
 CF.N={
   get estado(){return estado},
   logado:()=>!!estado.usuario,
+  temSessao:()=>temSessaoGuardada()||voltandoDoLogin(),
   assinar(fn){assinantes.add(fn);return()=>assinantes.delete(fn)},
   iniciar,traduzirErro,provedoresAtivos,entrarComEmail,cadastrar,reenviarConfirmacao,entrarCom,esqueciSenha,trocarSenha,
   sair,excluirConta,sincronizar,salvarAgora:()=>sincronizar(),

@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700&family=Caveat:wght@600&display=swap" rel="stylesheet" referrerpolicy="no-referrer" crossorigin="anonymous">
-<link rel="stylesheet" href="css/style.css?v=20261211g">
-<script src="js/tema.js?v=20261211g"></script>
+<link rel="stylesheet" href="css/style.css?v=20261211i">
+<script src="js/tema.js?v=20261211i"></script>
 </head>
 <body>
 <div class="aura" aria-hidden="true"></div>
@@ -366,6 +366,27 @@
   </div>
 </div>
 
+<div class="modal" id="pp" hidden role="dialog" aria-modal="true" aria-labelledby="ppT" aria-describedby="ppX">
+  <div class="modal-bg" data-pp="pular"></div>
+  <div class="card pp-box">
+    <button class="pp-x" type="button" data-pp="pular">Pular</button>
+    <p class="eyebrow"><i></i>Primeiros passos</p>
+    <h2 id="ppT">Que bom ter você aqui!</h2>
+    <p class="sub" id="ppX">Em três passos você começa a acompanhar o seu corpo:</p>
+    <ol class="pp-passos">
+      <li><b>Calcule seu IMC</b><span>Altura e peso na página inicial. Leva segundos.</span></li>
+      <li><b>Registre seus dias</b><span>Peso, medidas, sono, água e treinos, quando quiser.</span></li>
+      <li><b>Veja sua evolução</b><span>Gráficos e o resumo do ano mostram como você está indo.</span></li>
+    </ol>
+    <div class="pp-rec"><b>Recomendamos criar uma conta (grátis).</b> Assim seus dados ficam salvos com segurança e aparecem em qualquer celular ou computador.</div>
+    <div class="pp-act">
+      <button class="btn pri" type="button" data-pp="criar">Criar conta grátis</button>
+      <button class="btn ghost" type="button" data-pp="entrar">Já tenho conta, entrar</button>
+    </div>
+    <button class="pp-pular" type="button" data-pp="pular">Pular por agora e usar sem conta</button>
+    <p class="pp-nota">Sem conta, tudo fica guardado só neste aparelho. Você pode entrar depois em <b>Minha conta</b>.</p>
+  </div>
+</div>
 <div class="modal" id="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgT" aria-describedby="dlgX">
   <div class="modal-bg" data-no></div>
   <div class="card dlg-box"><h2 id="dlgT"></h2><p class="sub" id="dlgX"></p><div class="dlg-act"><button class="btn ghost" type="button" data-no>Cancelar</button><button class="btn pri" type="button" id="dlgOk">Confirmar</button></div></div>
@@ -411,14 +432,15 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastT"></span><button type="button" id="toastU" hidden>Desfazer</button></div>
 
 <!-- ?v= muda a cada publicação: o navegador nunca mistura HTML novo com JS ou CSS antigos -->
-<script src="js/fx.js?v=20261211g"></script>
-<script src="js/treino.js?v=20261211g"></script>
-<script src="js/dados.js?v=20261211g"></script>
-<script src="js/demo.js?v=20261211g"></script>
-<script src="js/nuvem.js?v=20261211g"></script>
-<script src="js/graficos.js?v=20261211g"></script>
-<script src="js/app.js?v=20261211g"></script>
-<script src="js/painel.js?v=20261211g"></script>
-<script src="js/conta.js?v=20261211g"></script>
+<script src="js/fx.js?v=20261211i"></script>
+<script src="js/treino.js?v=20261211i"></script>
+<script src="js/dados.js?v=20261211i"></script>
+<script src="js/demo.js?v=20261211i"></script>
+<script src="js/nuvem.js?v=20261211i"></script>
+<script src="js/graficos.js?v=20261211i"></script>
+<script src="js/app.js?v=20261211i"></script>
+<script src="js/painel.js?v=20261211i"></script>
+<script src="js/conta.js?v=20261211i"></script>
+<script src="js/inicio.js?v=20261211i"></script>
 </body>
 </html>
